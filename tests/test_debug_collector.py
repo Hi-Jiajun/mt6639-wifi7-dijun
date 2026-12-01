@@ -30,7 +30,7 @@ class DebugCollectorTests(unittest.TestCase):
 
             summary = json.loads(r1.stdout)
             self.assertEqual(summary["schema"], "mt6639-debug-collector-zip-v1")
-            expected_sha = "94a0881423d0764d15d28ee4a3fe5eb52b3c5ff186e3c1ec6603b2364689609e"
+            expected_sha = "181c930440b5ba0732f8207de02dae34a38dcae70c132c73b7be9a74140e2070"
             self.assertEqual(summary["sha256"], expected_sha)
             self.assertEqual(hashlib.sha256(z1.read_bytes()).hexdigest(), expected_sha)
             self.assertEqual(hashlib.sha256(z2.read_bytes()).hexdigest(), expected_sha)
@@ -53,9 +53,9 @@ class DebugCollectorTests(unittest.TestCase):
 
     @unittest.skipUnless(
         pubenv.assets_present(
-            "mt6639-6g-v0.4.1.zip",
-            "mt6639-bt-v0.2.0.zip",
-            "mt6639-hotspot-v0.3.1.zip",
+            "mt6639-6g-v0.4.3.zip",
+            "mt6639-bt-v0.2.1.zip",
+            "mt6639-hotspot-v0.3.2.zip",
             "mt6639-ui-lsposed-0.3.0.apk",
         ),
         pubenv.SKIP_RELEASE_ASSETS,
@@ -71,7 +71,7 @@ class DebugCollectorTests(unittest.TestCase):
             self.assertTrue(summary["guide_included"])
             self.assertEqual(len(summary["packages"]), 5)
             self.assertTrue((pack / "安装与测试指南.md").is_file())
-            self.assertTrue((pack / "mt6639-debug-collector-v0.1.1.zip").is_file())
+            self.assertTrue((pack / "mt6639-debug-collector-v0.1.2.zip").is_file())
 
             chk = subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=pack, capture_output=True, text=True)
             self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
@@ -98,9 +98,11 @@ class DebugCollectorTests(unittest.TestCase):
             (misc_base / "mt6639-hotspot").mkdir(parents=True)
             (tmp_base / "mt6639-native-ap-1").mkdir(parents=True)
 
-            (adb_base / "modules/mt6639-6g/module.prop").write_text("version=v0.4.1\nversionCode=24\ndescription=[已停止] Connected to \"SecretCardSSID\" aa:bb:cc:dd:ee:ff\n")
+            (adb_base / "modules/mt6639-6g/module.prop").write_text("version=v0.4.3\nversionCode=26\ndescription=[已停止] Connected to \"SecretCardSSID\" aa:bb:cc:dd:ee:ff\n")
             (adb_base / "modules/mt6639-6g/bin/verify-module.sh").write_text("#!/bin/sh\nexit 0\n")
             (adb_base / "modules/mt6639-6g/bin/verify-module.sh").chmod(0o755)
+            (adb_base / "modules/mt6639-6g/bin/native.sh").write_text('#!/bin/sh\necho \'{"scan":0,"wifi":1}\'\n')
+            (adb_base / "modules/mt6639-6g/bin/native.sh").chmod(0o755)
             (adb_base / "modules/mt6639-6g/SHA256SUMS").write_text(
                 hashlib.sha256((adb_base / "modules/mt6639-6g/module.prop").read_bytes()).hexdigest() + "  module.prop\n"
             )
@@ -133,9 +135,10 @@ class DebugCollectorTests(unittest.TestCase):
                 "getprop": '#!/bin/sh\ncase "$1" in ro.product.device) echo violin;; ro.product.model) echo Pad7S;; ro.mi.os.version.name) echo OS4.0.6.0.XOTCNXM;; ro.build.version.sdk) echo 37;; *) echo "";; esac\n',
                 "getenforce": "#!/bin/sh\necho Enforcing\n",
                 "id": '#!/bin/sh\nif [ "$1" = -Z ]; then echo u:r:ksu:s0; else echo 0; fi\n',
-                "cmd": '#!/bin/sh\nif [ "$1" = wifi ] && [ "$2" = status ]; then echo "Wifi is enabled"; echo "Wifi is connected to \\"MySecretHomeSSID\\""; elif [ "$1" = wifi ] && [ "$2" = get-country-code ]; then echo "Wifi Country Code = CN"; fi\n',
+                "cmd": '#!/bin/sh\nif [ "$1" = wifi ] && [ "$2" = status ]; then echo "Wifi is enabled"; echo "Wifi is connected to \\"MySecretHomeSSID\\""; elif [ "$1" = wifi ] && [ "$2" = get-country-code ]; then echo "Wifi Country Code = CN"; elif [ "$1" = settings ] && [ "$2" = get ] && [ "$4" = wifi_scan_always_enabled ]; then echo "null"; elif [ "$1" = settings ] && [ "$2" = get ] && [ "$4" = wifi_on ]; then echo "1"; fi\n',
+                "runcon": '#!/bin/sh\nshift 3\nexec /bin/sh -c "$1"\n',
                 "iw": '#!/bin/sh\nprintf "Band 4:\\n\\t* 5955.0 MHz [1]\\n\\t* 6135.0 MHz [37] (disabled)\\n"\n',
-                "dumpsys": "#!/bin/sh\necho \"    Upstream wanted: false\"\n",
+                "dumpsys": "#!/bin/sh\necho \"mOverrideCountryCode: US\"\necho \"    Upstream wanted: false\"\n",
                 "dmesg": "#!/bin/sh\necho \"avc: denied on 198.51.100.88 aa:bb:cc:dd:ee:ff mt6639\"\n",
                 "settings": "#!/bin/sh\necho 1\n",
             }.items():
@@ -171,10 +174,16 @@ class DebugCollectorTests(unittest.TestCase):
             self.assertIn("BAND4_TOTAL=2", report)
             self.assertIn("BAND4_ENABLED=1", report)
             self.assertIn("WIFI_CONNECTED=1", report)
+            self.assertIn("SCAN_ALWAYS_CMD=null (via=cmd,rc=0)", report)
+            self.assertIn("WIFI_ON_CMD=1 (via=cmd,rc=0)", report)
+            self.assertIn("OVERRIDE_CC_LINE=mOverrideCountryCode: US (rc=0)", report)
+            self.assertIn("RUNCON_WIFI_PROBE=Wifi Country Code = CN (rc=0)", report)
+            self.assertIn('INSPECT_WLAN_LIVE={"scan":0,"wifi":1} (rc=0)', report)
             self.assertIn("TARGET_COUNTRY_CONF=TARGET_COUNTRY=JP", report)
-            self.assertIn("MOD_mt6639-6g_LIVE=v0.4.1(24)", report)
+            self.assertIn("MOD_mt6639-6g_LIVE=v0.4.3(26)", report)
             self.assertIn("SHA=ok", report)
             self.assertIn("mt6639-6g/apply.log", report)
+            self.assertIn("mt6639-6g/softreboot-watch/watch.log", report)
             self.assertIn("ap_key_valid_0600=1", report)
             self.assertIn("CFG_MOUNT_COUNT=0\n\n", report)
 

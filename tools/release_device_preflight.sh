@@ -138,7 +138,7 @@ else
     result FAIL xringroot_tool missing "expected_$EXPECTED_XRINGROOT_SHORT"
 fi
 
-for pair in 'mt6639-6g:v0.4.1' 'mt6639-hotspot:v0.3.1' 'mt6639-bt:v0.2.0'; do
+for pair in 'mt6639-6g:v0.4.3' 'mt6639-hotspot:v0.3.2' 'mt6639-bt:v0.2.1'; do
     id=${pair%%:*}
     expected=${pair#*:}
     actual=$(module_version "$id")

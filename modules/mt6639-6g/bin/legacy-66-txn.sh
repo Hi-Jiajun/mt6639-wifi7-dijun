@@ -22,25 +22,84 @@ valid_tx() {
     [ -d "$1" ] && [ ! -L "$1" ]
 }
 
+sanitize_err() {
+    printf '%s' "$1" | tr '\r\n' '  ' |
+        sed -E 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/<MAC>/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/<IP4>/g; s/^[[:space:]]+//; s/[[:space:]]+$//' |
+        cut -c1-80
+}
+
+read_scan_baseline() {
+    scan_raw=$(read_setting wifi_scan_always_enabled 2>&1)
+    scan_rc=$?
+    scan=$(printf '%s\n' "$scan_raw" | tr -d '[:space:]')
+    if [ "$scan_rc" = 0 ]; then
+        case "$scan" in
+            0|1) printf '%s\n' "$scan"; return 0 ;;
+            null) printf '0\n'; return 0 ;;
+        esac
+    fi
+    printf 'ERR inspect_wlan step=scan rc=%s raw=%s\n' "$scan_rc" "$(sanitize_err "$scan_raw")" >&2
+    return 1
+}
+
+read_wifi_on_baseline() {
+    wifi_raw=$(read_setting wifi_on 2>&1)
+    wifi_rc=$?
+    wifi_val=$(printf '%s\n' "$wifi_raw" | tr -d '[:space:]')
+    if [ "$wifi_rc" = 0 ]; then
+        case "$wifi_val" in
+            0) printf '0\n'; return 0 ;;
+            1|2) printf '1\n'; return 0 ;;
+            null)
+                st_raw=$(wifi status 2>&1)
+                case "$st_raw" in
+                    *'Wifi is enabled'*) printf '1\n'; return 0 ;;
+                    *'Wifi is disabled'*) printf '0\n'; return 0 ;;
+                esac
+                ;;
+        esac
+    fi
+    printf 'ERR inspect_wlan step=wifi_on rc=%s raw=%s\n' "$wifi_rc" "$(sanitize_err "$wifi_raw")" >&2
+    return 1
+}
+
 read_country_baseline() {
-    eff=$(wifi get-country-code 2>/dev/null | sed -n 's/^Wifi Country Code = \([A-Z0-9][A-Z0-9]\)$/\1/p' | head -1)
-    [ -n "$eff" ] || return 1
-    over_line=$(sh_shell 'dumpsys wifi | grep -m1 "mOverrideCountryCode:"' 2>/dev/null | tr -d '\r') || return 1
-    over_val=${over_line#*mOverrideCountryCode: }
-    case "$over_val" in
-        null) country_override=0; override_code= ;;
-        [A-Z0-9][A-Z0-9]) country_override=1; override_code=$over_val ;;
-        *) return 1 ;;
+    eff_raw=$(wifi get-country-code 2>&1)
+    eff_rc=$?
+    eff=$(printf '%s\n' "$eff_raw" | tr -d '\r' |
+        sed -n 's/^[Ww]ifi [Cc]ountry [Cc]ode[[:space:]]*=[[:space:]]*\([A-Za-z0-9][A-Za-z0-9]\)[[:space:]]*$/\1/p' |
+        tail -n 1 | tr 'a-z' 'A-Z')
+    if [ "$eff_rc" != 0 ] || [ -z "$eff" ]; then
+        printf 'ERR inspect_wlan step=country_eff rc=%s raw=%s\n' "$eff_rc" "$(sanitize_err "$eff_raw")" >&2
+        return 1
+    fi
+    over_raw=$(sh_shell 'dumpsys wifi 2>/dev/null | grep -m 1 "mOverrideCountryCode"' 2>&1)
+    over_rc=$?
+    over_line=$(printf '%s\n' "$over_raw" | tr -d '\r' | head -n 1)
+    if [ -z "$over_line" ]; then
+        country_override=0
+        override_code=
+        country_code=$eff
+        return 0
+    fi
+    over_val=$(printf '%s\n' "$over_line" |
+        sed -n 's/^.*mOverrideCountryCode[[:space:]]*[:=][[:space:]]*\([A-Za-z0-9]*\).*$/\1/p' | head -1)
+    over_up=$(printf '%s' "$over_val" | tr 'a-z' 'A-Z')
+    case "$over_up" in
+        ''|NULL) country_override=0; override_code= ;;
+        [A-Z0-9][A-Z0-9]) country_override=1; override_code=$over_up ;;
+        *)
+            printf 'ERR inspect_wlan step=country_override rc=%s raw=%s\n' "$over_rc" "$(sanitize_err "$over_line")" >&2
+            return 1
+            ;;
     esac
     country_code=$eff
     return 0
 }
 
 cmd_inspect_wlan() {
-    scan=$(read_setting wifi_scan_always_enabled | tr -d '[:space:]') || exit 4
-    case "$scan" in 0|1) ;; *) exit 4 ;; esac
-    wifi_on=$(read_setting wifi_on | tr -d '[:space:]') || exit 4
-    case "$wifi_on" in 0|1) ;; *) exit 4 ;; esac
+    scan=$(read_scan_baseline) || exit 4
+    wifi_on=$(read_wifi_on_baseline) || exit 4
     read_country_baseline || exit 4
     printf '{"scan":%s,"wifi":%s,"country_override":%s,"override_code":"%s","country_code":"%s","read_only":true}\n' \
         "$scan" "$wifi_on" "$country_override" "$override_code" "$country_code"
@@ -138,7 +197,7 @@ recover_tx() {
         else
             wifi set-scan-always-available disabled >/dev/null 2>&1 || ok=0
         fi
-        sh_shell "settings put global wifi_scan_always_enabled ${scan_before:-1}" >/dev/null 2>&1 || ok=0
+        write_setting wifi_scan_always_enabled "${scan_before:-1}" || ok=0
         wifi start-scan >/dev/null 2>&1 || true
         [ "$ok" = 1 ] || return 6
         printf 'restored\n' > "$TX/wlan-restored" || return 6
@@ -244,16 +303,15 @@ cmd_run() {
         printf '{"status":"module_control_unavailable"}\n'
         exit 4
     fi
-    require_identity >/dev/null 2>&1 || exit 4
-    require_unmounted >/dev/null 2>&1 || exit 4
-    scan=$(read_setting wifi_scan_always_enabled | tr -d '[:space:]') || exit 4
-    case "$scan" in 0|1) ;; *) exit 4 ;; esac
-    wifi_on=$(read_setting wifi_on | tr -d '[:space:]') || exit 4
-    [ "$wifi_on" = 1 ] || exit 4
+    require_identity >/dev/null 2>&1 || { echo 'ERR run step=require_identity' >&2; exit 4; }
+    require_unmounted >/dev/null 2>&1 || { echo 'ERR run step=require_unmounted' >&2; exit 4; }
+    scan=$(read_scan_baseline) || exit 4
+    wifi_on=$(read_wifi_on_baseline) || exit 4
+    [ "$wifi_on" = 1 ] || { echo "ERR run step=wifi_disabled value=$wifi_on" >&2; exit 4; }
     read_country_baseline || exit 4
     pref=${MT6639_TARGET_COUNTRY:-}
-    [ -n "$pref" ] || pref=$(read_target_country) || exit 4
-    resolve_target_country "$pref" "$country_override" "$override_code" "$country_code" || exit 4
+    [ -n "$pref" ] || pref=$(read_target_country) || { echo 'ERR run step=read_target_country' >&2; exit 4; }
+    resolve_target_country "$pref" "$country_override" "$override_code" "$country_code" || { echo "ERR run step=resolve_target_country pref=$pref" >&2; exit 4; }
 
     connected_before=0
     if wifi status 2>/dev/null | grep -q 'Wifi is connected to'; then

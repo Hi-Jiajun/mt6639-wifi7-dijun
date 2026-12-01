@@ -11,8 +11,8 @@ import zipfile
 REPO = Path(__file__).resolve().parents[1]
 BUILDER = REPO / "tools/build_6g_module.sh"
 MODULE = REPO / "modules/mt6639-6g"
-EXPECTED_HASH = "4358a6cfe723966568b8a0c47b803076284cdebd05ca7246e18862bd8f02a23b"
-SHIPPED = REPO / "release/artifacts/mt6639-6g-v0.4.1.zip"
+EXPECTED_HASH = "5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d"
+SHIPPED = REPO / "release/artifacts/mt6639-6g-v0.4.3.zip"
 NATIVE = Path(os.environ.get("MT6639_MOUNT_TXN", MODULE / "bin/mount-txn"))
 
 
@@ -78,8 +78,8 @@ class SixGModuleBuildTests(unittest.TestCase):
             ):
                 self.assertIn(required, content)
             prop = content["module.prop"].decode()
-            self.assertIn("version=v0.4.1", prop)
-            self.assertIn("versionCode=24", prop)
+            self.assertIn("version=v0.4.3", prop)
+            self.assertIn("versionCode=26", prop)
             self.assertEqual(content["module.prop"], content["module.prop.template"])
             sums = content["SHA256SUMS"].decode()
             self.assertIn("bin/native.sh", sums)

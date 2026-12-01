@@ -54,7 +54,19 @@ wifi_on() {
         printf '%s\n' "$MT6639_TEST_WIFI_ON"
         return 0
     fi
-    read_setting wifi_on
+    wo_raw=$(read_setting wifi_on 8>&- 2>/dev/null || true)
+    case "$wo_raw" in
+        1|2) printf '1\n'; return 0 ;;
+        0) printf '0\n'; return 0 ;;
+        null)
+            wo_st=$(wifi status 8>&- 2>/dev/null || true)
+            case "$wo_st" in
+                *'Wifi is enabled'*) printf '1\n'; return 0 ;;
+                *'Wifi is disabled'*) printf '0\n'; return 0 ;;
+            esac
+            ;;
+    esac
+    printf '%s\n' "$wo_raw"
 }
 
 # 6135MHz enabled in the current driver generation? Parse like refresh-6g.sh so
@@ -99,7 +111,7 @@ wait_wifi_ready() {
     n=0
     while [ "$n" -lt "$tries" ]; do
         n=$((n + 1))
-        if out=$(wifi status 2>&1); then
+        if out=$(wifi status 8>&- 2>&1); then
             case "$out" in
                 *'Wifi is enabled'*) return 0 ;;
             esac
@@ -159,7 +171,7 @@ try_refresh() {
     fi
     s_attempts=$((s_attempts + 1))
     save_state "$boot" "$ss" "$s_attempts"
-    run_refresh >>"$WLOG" 2>&1
+    run_refresh 8>&- >>"$WLOG" 2>&1
     rc=$?
     log "softreboot-watch: ${reason}: refresh rc=$rc attempt=$s_attempts/$MAX_ATTEMPTS"
     # A success clears the budget: a later soft reboot in the same kernel boot

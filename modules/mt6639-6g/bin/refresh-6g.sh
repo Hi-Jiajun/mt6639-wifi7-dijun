@@ -106,14 +106,43 @@ restore_country_after_failure() {
     fi
 }
 
+read_wifi_enabled() {
+    rwe_raw=$(read_setting wifi_on) || return 1
+    case "$rwe_raw" in
+        0) printf '0\n'; return 0 ;;
+        1|2) printf '1\n'; return 0 ;;
+        null)
+            rwe_st=$(wifi status 2>/dev/null || true)
+            case "$rwe_st" in
+                *'Wifi is enabled'*) printf '1\n'; return 0 ;;
+                *'Wifi is disabled'*) printf '0\n'; return 0 ;;
+            esac
+            ;;
+    esac
+    return 2
+}
+
+read_effective_country() {
+    wifi get-country-code 2>/dev/null | tr -d '\r' |
+        sed -n 's/^[Ww]ifi [Cc]ountry [Cc]ode[[:space:]]*=[[:space:]]*\([A-Za-z0-9][A-Za-z0-9]\)[[:space:]]*$/\1/p' |
+        tail -n 1 | tr 'a-z' 'A-Z'
+}
+
 scan_was=$(read_setting wifi_scan_always_enabled) || fail 3 scan_baseline_unreadable
-case "$scan_was" in 0|1) ;; *) fail 3 scan_baseline_invalid ;; esac
-wifi_was=$(read_setting wifi_on) || fail 3 wifi_baseline_unreadable
+case "$scan_was" in
+    0|1) ;;
+    null) scan_was=0 ;;
+    *) fail 3 scan_baseline_invalid ;;
+esac
+if wifi_was=$(read_wifi_enabled); then
+    :
+else
+    [ "$?" = 1 ] && fail 3 wifi_baseline_unreadable || fail 3 wifi_must_be_enabled
+fi
 [ "$wifi_was" = 1 ] || fail 3 wifi_must_be_enabled
 
 restore_scan_after_failure() {
-    sh_shell "settings put global wifi_scan_always_enabled $scan_was" \
-        >/dev/null 2>&1 ||
+    write_setting wifi_scan_always_enabled "$scan_was" ||
         log 'refresh-6g: FAIL scan_restore_after_failure'
 }
 
@@ -142,7 +171,7 @@ if [ "$RESOLVED_MUTATE" = 1 ] && { [ "$country_override" != 1 ] || [ "$country_c
         restore_scan_after_failure
         fail 90 country_us_failed
     }
-    country_now=$(wifi get-country-code 2>/dev/null | sed 's/.* //')
+    country_now=$(read_effective_country)
     [ "$country_now" = "$RESOLVED_TARGET" ] || {
         restore_country_after_failure
         restore_scan_after_failure
@@ -165,19 +194,26 @@ if ! wifi set-wifi-enabled enabled >/dev/null 2>&1; then
     }
 fi
 sleep 12
-sh_shell "settings put global wifi_scan_always_enabled $scan_was" >/dev/null 2>&1 ||
+write_setting wifi_scan_always_enabled "$scan_was" ||
     { restore_country_after_failure; fail 90 scan_restore_failed; }
 
 scan_now=$(read_setting wifi_scan_always_enabled) ||
     { restore_country_after_failure; fail 90 scan_readback_failed; }
+case "$scan_now" in
+    null) scan_now=0 ;;
+esac
 [ "$scan_now" = "$scan_was" ] ||
     { restore_country_after_failure; fail 90 scan_readback_mismatch; }
-wifi_now=$(read_setting wifi_on) ||
-    { restore_country_after_failure; fail 90 wifi_readback_failed; }
-[ "$wifi_now" = 1 ] ||
-    { restore_country_after_failure; fail 90 wifi_readback_mismatch; }
+if wifi_now=$(read_wifi_enabled); then
+    :
+else
+    [ "$?" = 1 ] && { restore_country_after_failure; fail 90 wifi_readback_failed; }
+    restore_country_after_failure
+    fail 90 wifi_readback_mismatch
+fi
+[ "$wifi_now" = 1 ] || { restore_country_after_failure; fail 90 wifi_readback_mismatch; }
 if [ "$RESOLVED_MUTATE" = 1 ]; then
-    country_now=$(wifi get-country-code 2>/dev/null | sed 's/.* //')
+    country_now=$(read_effective_country)
     [ "$country_now" = "$RESOLVED_TARGET" ] || {
         restore_country_after_failure
         fail 90 country_us_missing_after_rebuild

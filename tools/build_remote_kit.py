@@ -69,7 +69,7 @@ set "DEV_SH=%DEV_DIR%/device_tablet_session.sh"
 
 if "%ACT%"=="stage" (
   "%ADB_BIN%" -s "%SER%" shell "rm -rf %DEV_DIR% 2>/dev/null || su -c 'rm -rf %DEV_DIR%'; mkdir -p -m 0700 %DEV_DIR%" || exit /b 2
-  for %%F in (mt6639-6g-v0.4.1.zip mt6639-bt-v0.2.0.zip mt6639-hotspot-v0.3.1.zip mt6639-ui-lsposed-0.3.0.apk SHA256SUMS device_tablet_session.sh) do (
+  for %%F in (mt6639-6g-v0.4.3.zip mt6639-bt-v0.2.1.zip mt6639-hotspot-v0.3.2.zip mt6639-ui-lsposed-0.3.0.apk SHA256SUMS device_tablet_session.sh) do (
     "%ADB_BIN%" -s "%SER%" push "%SCRIPT_DIR%%%F" "%DEV_DIR%/%%F" || exit /b 2
   )
   "%ADB_BIN%" -s "%SER%" shell "su -c 'chown -R 0:0 %DEV_DIR% && chmod 0700 %DEV_DIR% && chmod 0755 %DEV_SH% && sh %DEV_SH% stage-from-dir %DEV_DIR%'"
@@ -137,7 +137,7 @@ DEV_SH="$DEV_DIR/device_tablet_session.sh"
 case "$ACT" in
     stage)
         "$ADB_BIN" -s "$SER" shell "rm -rf $DEV_DIR 2>/dev/null || su -c 'rm -rf $DEV_DIR'; mkdir -p -m 0700 $DEV_DIR"
-        for f in mt6639-6g-v0.4.1.zip mt6639-bt-v0.2.0.zip mt6639-hotspot-v0.3.1.zip mt6639-ui-lsposed-0.3.0.apk SHA256SUMS device_tablet_session.sh; do
+        for f in mt6639-6g-v0.4.3.zip mt6639-bt-v0.2.1.zip mt6639-hotspot-v0.3.2.zip mt6639-ui-lsposed-0.3.0.apk SHA256SUMS device_tablet_session.sh; do
             "$ADB_BIN" -s "$SER" push "$SCRIPT_DIR/$f" "$DEV_DIR/$f"
         done
         rc=0
@@ -289,7 +289,7 @@ KIT_README = """# MT6639 平板远程实测便携套件（免 Python）
 适用机型：小米平板 7S Pro (`violin`) / 小米平板 7 Ultra (`jinghu`)（HyperOS 3 / 4，KernelSU + Enforcing）。
 
 ## 包含文件
-- `mt6639-6g-v0.4.1.zip` / `mt6639-bt-v0.2.0.zip` / `mt6639-hotspot-v0.3.1.zip` / `mt6639-ui-lsposed-0.3.0.apk`
+- `mt6639-6g-v0.4.3.zip` / `mt6639-bt-v0.2.1.zip` / `mt6639-hotspot-v0.3.2.zip` / `mt6639-ui-lsposed-0.3.0.apk`
 - `SHA256SUMS`：四个候选包的校验清单
 - `device_tablet_session.sh`：平板端纯 shell 执行脚本（不修改 `config.conf`、不输出 SSID/密码/MAC/IP、不自动重启）
 - `run_session.bat` / `run_session.sh`：持机人电脑端免 Python USB ADB 控制脚本（推荐通过网易 UU 远程 / ToDesk / 向日葵直传后执行）

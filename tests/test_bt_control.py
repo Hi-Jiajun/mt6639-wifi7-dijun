@@ -186,6 +186,12 @@ esac
             self.assertNotEqual(res_bad.returncode, 0)
             self.assertIn("compatibility_table_invalid", res_bad.stderr)
 
+            # Tampered SHA256SUMS -> module_asset_hash_mismatch before touching properties
+            (module / "SHA256SUMS").write_text("0" * 64 + "  compatibility.conf\n")
+            res_sum = subprocess.run(["sh", str(script), "enable"], env=env, text=True, capture_output=True, timeout=10)
+            self.assertNotEqual(res_sum.returncode, 0)
+            self.assertIn("module_asset_hash_mismatch", res_sum.stderr)
+
     def test_reproducible_bt_module_package(self):
         with tempfile.TemporaryDirectory(prefix="mt6639-bt-build-") as tmp:
             z1 = Path(tmp) / "bt1.zip"
@@ -199,7 +205,12 @@ esac
                 names = set(arc.namelist())
                 self.assertIn("customize.sh", names)
                 self.assertIn("compatibility.conf", names)
-                self.assertIn("version=v0.2.0", arc.read("module.prop").decode())
+                self.assertIn("SHA256SUMS", names)
+                self.assertIn("version=v0.2.1", arc.read("module.prop").decode())
+                sums = arc.read("SHA256SUMS").decode()
+                self.assertIn("bin/control.sh", sums)
+                self.assertNotIn("customize.sh", sums)
+                self.assertNotIn("README.md", sums)
 
     def test_state_root_rejects_symlink_and_file_without_touching_targets(self):
         with tempfile.TemporaryDirectory(prefix="mt6639-bt-root-") as tmp:

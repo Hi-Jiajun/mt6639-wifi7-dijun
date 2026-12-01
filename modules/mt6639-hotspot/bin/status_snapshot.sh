@@ -55,7 +55,7 @@ ready_5g=0
 ready_2g=0
 local_ready=0
 if [ "$ap_key" = 1 ] && [ "$enforcing" = 1 ]; then
-    wifi_status=$(timeout 5 cmd wifi status 2>/dev/null || true)
+    wifi_status=$(timeout 5 cmd wifi status 2>/dev/null | tr -d '\r' || true)
     if printf '%s\n' "$wifi_status" | grep -Fq 'Wifi is connected to "' &&
         printf '%s\n' "$wifi_status" | grep -Fq 'Supplicant state: COMPLETED'; then
         sta_freq=$(printf '%s\n' "$wifi_status" |

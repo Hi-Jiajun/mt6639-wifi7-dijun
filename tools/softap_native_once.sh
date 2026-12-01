@@ -637,6 +637,9 @@ case "$UPSTREAM_MODE_REQUEST" in
 esac
 timeout 5 cmd wifi status > "$D/sta.before" 2>&1 ||
     { printf 'sta_status_unavailable\n' > "$D/failure"; exit 69; }
+tr -d '\r' < "$D/sta.before" > "$D/sta.before.clean" &&
+    mv "$D/sta.before.clean" "$D/sta.before" ||
+    { printf 'sta_status_unavailable\n' > "$D/failure"; exit 69; }
 UPSTREAM_MODE=$UPSTREAM_MODE_REQUEST
 if [ "$UPSTREAM_MODE" = auto ]; then
     if grep -Fq "Wifi is connected to \"$UPSTREAM_SSID\"" "$D/sta.before" &&

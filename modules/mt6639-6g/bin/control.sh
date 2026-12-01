@@ -32,6 +32,7 @@ if [ "$operation" = set-country ]; then
     printf 'TARGET_COUNTRY=%s\n' "$new_tc" >"$tc_tmp" || { rm -f "$tc_tmp"; exit 74; }
     mv -f "$tc_tmp" "$COUNTRY_CONF" || { rm -f "$tc_tmp"; exit 74; }
     log "control: set TARGET_COUNTRY=$new_tc"
+    sh "$MODDIR/bin/status-card.sh" "$MODDIR" update 9>&- >/dev/null 2>&1 || :
     echo "TARGET_COUNTRY=$new_tc saved=$COUNTRY_CONF"
     exit 0
 fi

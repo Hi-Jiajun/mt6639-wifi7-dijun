@@ -199,14 +199,27 @@ cmd_apply() {
     require_unmounted || return 3
     log "native compatibility profile=$COMPAT_PROFILE kernel=$KERNEL_GUARD target_country=$target_country"
     # Do not create authority for a disabled/not-yet-ready Wi-Fi service.
-    preflight=$(exec_backend "" inspect-wlan 2>&1) || { log 'REJECT wlan_not_ready'; return 3; }
+    preflight=$(exec_backend "" inspect-wlan 2>&1) || {
+        detail=$(printf '%s' "$preflight" | tr '\r\n' '  ' |
+            sed -E 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/<MAC>/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/<IP4>/g; s/^[[:space:]]+//; s/[[:space:]]+$//' |
+            cut -c1-160)
+        log "REJECT wlan_not_ready detail=${detail:-empty}"
+        return 3
+    }
     case "$preflight" in
         *'"wifi":1,'*) ;;
-        *) log 'REJECT wifi_must_be_enabled'; return 3 ;;
+        *)
+            detail=$(printf '%s' "$preflight" | tr '\r\n' '  ' | cut -c1-160)
+            log "REJECT wifi_must_be_enabled detail=${detail:-empty}"
+            return 3
+            ;;
     esac
     if [ "${RUN_MODE:-persistent}" = persistent ]; then
         module_preflight=$(exec_backend "" inspect-module 2>&1) || {
-            log 'REJECT module_control_not_ready'; return 3; }
+            detail=$(printf '%s' "$module_preflight" | tr '\r\n' '  ' | cut -c1-160)
+            log "REJECT module_control_not_ready detail=${detail:-empty}"
+            return 3
+        }
         case "$module_preflight" in
             *'"status":"module_control_available"'*) ;;
             *) log 'REJECT module_control_invalid_reply'; return 3 ;;

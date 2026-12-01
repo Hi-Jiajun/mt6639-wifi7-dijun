@@ -541,6 +541,72 @@ exit 0
         self.assertEqual(dis3.returncode, 0, dis3.stdout)
         self.assertNotIn("force-country-code", wifi_log.read_text())
 
+    def test_legacy_66_tolerant_settings_and_detailed_inspect_wlan_rejection_log(self):
+        from test_mt6639_control import ControlTests
+        row = ROWS[4]
+        fixture = ControlTests(methodName="runTest")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        env = fixture.env
+        stock_cfg = fixture.root / "stock.cfg"
+        shutil.copyfile(Path(env["CFG"]), stock_cfg)
+        stub = fixture.root / "stub"
+        wifi_log = fixture.root / "wifi.calls"
+        mounts = Path(env["MOUNTINFO_FILE"])
+        env["NATIVE"] = str(fixture.root / "absent-mount-txn")
+        env["MT6639_LEGACY_66"] = "1"
+        env["KERNEL_GUARD"] = row[2]
+        env["FIXTURE_STOCK_CFG"] = str(stock_cfg)
+        env["FIXTURE_MOUNTS"] = str(mounts)
+        env["FIXTURE_WIFI_LOG"] = str(wifi_log)
+        for name, body in {
+            "uname": f'#!/bin/sh\necho "{row[2]}"\n',
+            "getprop": f'#!/bin/sh\necho "{row[1]}"\n',
+            "chcon": "#!/bin/sh\nexit 0\n",
+            "sleep": '''#!/bin/sh
+case "${1:-1}" in
+    1) exec /bin/sleep 0.02 ;;
+    *) exit 0 ;;
+esac
+''',
+            "ip": "#!/bin/sh\necho '2: wlan0    inet 198.51.100.50/24 scope global wlan0'\n",
+            "mount": '#!/bin/sh\nif [ "$1" = --bind ]; then cp "$2" "$3" && printf "9 1 0:1 /c %s rw - tmpfs tmpfs rw\\n" "$3" > "$FIXTURE_MOUNTS"; fi\n',
+            "umount": '#!/bin/sh\nt=${1:-}; [ "$t" != -l ] || t=$2; cp "$FIXTURE_STOCK_CFG" "$t" && : > "$FIXTURE_MOUNTS"\n',
+            "runcon": '''#!/bin/sh
+cmd=$4
+case "$cmd" in
+    *dumpsys*mOverrideCountryCode*) exit 1 ;;
+    *settings*wifi_scan_always_enabled*) echo "${FIXTURE_SCAN:-null}"; exit 0 ;;
+    *settings*wifi_on*) echo "${FIXTURE_WIFION:-2}"; exit 0 ;;
+    *settings*put*) exit 0 ;;
+    *"cmd wifi"*"get-country-code"*) echo "Wifi Country Code = us"; exit 0 ;;
+    *"cmd wifi"*"status"*) echo 'Wifi is connected to "MockSSID"'; exit 0 ;;
+    *"cmd wifi"*) echo "$cmd" >> "$FIXTURE_WIFI_LOG"; exit 0 ;;
+esac
+exit 0
+''',
+        }.items():
+            p = stub / name
+            p.write_text(body)
+            p.chmod(0o755)
+
+        en = fixture.control("enable")
+        self.assertEqual(en.returncode, 0, en.stdout)
+        tx = Path((fixture.work / "active_tx").read_text().strip())
+        base_env = (tx / "baseline.env").read_text()
+        self.assertIn("scan_before=0", base_env)
+        self.assertIn("baseline_code=US", base_env)
+        self.assertIn("country_mutated=0", base_env)
+        dis = fixture.control("disable")
+        self.assertEqual(dis.returncode, 0, dis.stdout)
+        self.assertNotIn("force-country-code", wifi_log.read_text())
+
+        env["FIXTURE_SCAN"] = "broken"
+        fail_en = fixture.control("enable")
+        self.assertEqual(fail_en.returncode, 3, fail_en.stdout)
+        apply_log = (fixture.work / "apply.log").read_text()
+        self.assertIn("REJECT wlan_not_ready detail=ERR inspect_wlan step=scan", apply_log)
+
 
 if __name__ == "__main__":
     unittest.main()

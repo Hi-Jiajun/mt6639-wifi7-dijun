@@ -134,8 +134,9 @@ if command -v iw >/dev/null 2>&1; then
         fi
     fi
 fi
+country_pref=$(read_target_country 2>/dev/null || printf '无效')
 stamp=$(date '+%H:%M:%S')
-description="[$headline] 适配：$COMPAT_PROFILE | 内核：$kernel | 驱动：$driver | 配置：$cfg | 事务：$transaction | 6GHz：$six | 连接：$link | 更新：$stamp。信道注册不代表业务通过。"
+description="[$headline] 适配：$COMPAT_PROFILE | 内核：$kernel | 驱动：$driver | 配置：$cfg | 国家码：$country_pref | 事务：$transaction | 6GHz：$six | 连接：$link | 更新：$stamp。信道注册不代表业务通过。"
 if [ "$MODE" = show ]; then
     printf '%s\n' "$description"
     exit 0

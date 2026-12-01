@@ -151,14 +151,59 @@ if [ "${MT6639_TEST_MODE:-0}" != 1 ]; then
     select_runtime_profile "$DEVICE_NAME" "$(uname -r)" "$MODDIR/compatibility.conf" "$(file_sha "$STOCK_KO")" || :
 fi
 
-# root 在 u:r:ksu:s0 域里直接调 cmd wifi / settings 会 can't find service，
-# 必须切回 shell 域执行 Binder 调用。
-sh_shell() { timeout 20 runcon u:r:shell:s0 sh -c "$1" 2>&1; }
+# root 在 u:r:ksu:s0 域里通常需切回 shell 域执行 Binder 调用；若该环境下 runcon 失败
+# 或找不到服务，在非测试模式下自动回退为直调一次。
+sh_shell() {
+    ss_out=$(timeout 20 runcon u:r:shell:s0 sh -c "$1" 7>&- 8>&- 9>&- 2>&1)
+    ss_rc=$?
+    case "$ss_out" in
+        *"Can't find service:"*|*"Permission Denial:"*) ss_ok=0 ;;
+        *) [ "$ss_rc" = 0 ] && ss_ok=1 || ss_ok=0 ;;
+    esac
+    if [ "$ss_ok" = 1 ]; then
+        printf '%s\n' "$ss_out"
+        return 0
+    fi
+    if [ "${MT6639_TEST_MODE:-0}" != 1 ]; then
+        ss_direct=$(timeout 20 sh -c "$1" 7>&- 8>&- 9>&- 2>&1)
+        ss_drc=$?
+        case "$ss_direct" in
+            *"Can't find service:"*|*"Permission Denial:"*) ;;
+            *)
+                if [ "$ss_drc" = 0 ]; then
+                    printf '%s\n' "$ss_direct"
+                    return 0
+                fi
+                ;;
+        esac
+    fi
+    [ -z "$ss_out" ] || printf '%s\n' "$ss_out"
+    [ "$ss_rc" != 0 ] && return "$ss_rc"
+    return 1
+}
 
 # Do not pipe the reader into tr: that hides failure/timeout after valid text.
 read_setting() {
+    if [ "${MT6639_TEST_MODE:-0}" != 1 ]; then
+        if setting_raw=$(sh_shell "cmd settings get global $1"); then
+            setting_clean=$(printf '%s\n' "$setting_raw" | tr -d '\r' | sed -n 's/^[[:space:]]*//; s/[[:space:]]*$//; /./{p;q}')
+            case "$setting_clean" in
+                0|1|2|null)
+                    printf '%s\n' "$setting_clean"
+                    return 0
+                    ;;
+            esac
+        fi
+    fi
     setting_raw=$(sh_shell "settings get global $1") || return 1
-    printf '%s\n' "$setting_raw" | tr -d '\r'
+    printf '%s\n' "$setting_raw" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+write_setting() {
+    if [ "${MT6639_TEST_MODE:-0}" != 1 ]; then
+        sh_shell "cmd settings put global $1 $2" >/dev/null 2>&1 && return 0
+    fi
+    sh_shell "settings put global $1 $2" >/dev/null 2>&1
 }
 
 # runcon 直接 exec 非 shell 二进制会被拒，必须经 sh -c 包裹。
@@ -167,7 +212,7 @@ wifi() {
     for a in "$@"; do
         quoted="$quoted '$a'"
     done
-    timeout 20 runcon u:r:shell:s0 sh -c "cmd wifi $quoted" 2>&1
+    sh_shell "cmd wifi $quoted"
 }
 
 boot_id() { cat "$BOOT_ID_FILE" 2>/dev/null; }
@@ -182,7 +227,7 @@ restore_wifi_cycle() {
     sleep 8
     wifi set-wifi-enabled enabled >/dev/null 2>&1 || { log 'FAIL wifi_on'; cycle_ok=0; }
     sleep 12
-    sh_shell "settings put global wifi_scan_always_enabled $1" >/dev/null 2>&1 || { log 'FAIL scan_restore'; cycle_ok=0; }
+    write_setting wifi_scan_always_enabled "$1" || { log 'FAIL scan_restore'; cycle_ok=0; }
     [ "$cycle_ok" = 1 ]
 }
 

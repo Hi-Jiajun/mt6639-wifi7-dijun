@@ -174,7 +174,29 @@ static long long now_ms(void) {
     return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 /* Binder is inaccessible directly in the KSU SELinux domain. Use only fixed
- * commands in shell domain; never interpolate a caller string into a shell. */
+ * commands in shell domain (with direct-shell fallback if runcon rejects);
+ * never interpolate a caller string into a shell. */
+#ifndef MT_MOUNT_TXN_TEST
+static int contains(const char *h, size_t n, const char *needle);
+static int shell_ok(int rc, const char *out, size_t n) {
+    return rc == 0 && !contains(out, n, "Can't find service:") &&
+           !contains(out, n, "Permission Denial:");
+}
+static int run_shell_cmd(const char *cmd, int budget, char *out, size_t cap, size_t *written) {
+    char *args[] = {"/system/bin/runcon", "u:r:shell:s0", "/system/bin/sh", "-c", (char *)cmd, NULL};
+    char *direct[] = {"/system/bin/sh", "-c", (char *)cmd, NULL};
+    char alt[4096]; size_t n = 0, an = 0; int rc = mt_command_n(args, budget, out, cap, &n);
+    if (shell_ok(rc, out, n)) { if (written) *written = n; return 0; }
+    if (!mt_command_n(direct, budget, alt, sizeof alt, &an) && shell_ok(0, alt, an)) {
+        size_t cp = an < cap ? an : cap;
+        memcpy(out, alt, cp);
+        if (written) *written = cp;
+        return 0;
+    }
+    if (written) *written = n;
+    return rc ? rc : 1;
+}
+#endif
 static int wlan_command(struct tx *t, const char *action, int budget, char *out, size_t cap, size_t *written) {
 #ifdef MT_MOUNT_TXN_TEST
     char helper[100]; int fd, rc; struct stat s;
@@ -188,15 +210,14 @@ static int wlan_command(struct tx *t, const char *action, int budget, char *out,
     close(fd); return rc;
 #else
     const char *cmd = NULL;
-    char *args[] = {"/system/bin/runcon", "u:r:shell:s0", "/system/bin/sh", "-c", NULL, NULL};
     (void)t;
-    if (!strcmp(action, "get-scan")) cmd = "exec /system/bin/cmd settings get global wifi_scan_always_enabled";
-    else if (!strcmp(action, "get-wifi")) cmd = "exec /system/bin/cmd settings get global wifi_on";
+    if (!strcmp(action, "get-scan")) cmd = "if out=$(/system/bin/cmd settings get global wifi_scan_always_enabled 2>/dev/null) && [ -n \"$out\" ]; then printf '%s\\n' \"$out\"; else exec /system/bin/settings get global wifi_scan_always_enabled; fi";
+    else if (!strcmp(action, "get-wifi")) cmd = "if out=$(/system/bin/cmd settings get global wifi_on 2>/dev/null) && [ -n \"$out\" ]; then printf '%s\\n' \"$out\"; else exec /system/bin/settings get global wifi_on; fi";
     else if (!strcmp(action, "scan-off")) cmd = "exec /system/bin/cmd wifi set-scan-always-available disabled";
     else if (!strcmp(action, "scan-on")) cmd = "exec /system/bin/cmd wifi set-scan-always-available enabled";
     else if (!strcmp(action, "wifi-off")) cmd = "exec /system/bin/cmd wifi set-wifi-enabled disabled";
     else if (!strcmp(action, "wifi-on")) cmd = "exec /system/bin/cmd wifi set-wifi-enabled enabled";
-    else if (!strcmp(action, "get-override")) cmd = "exec /system/bin/dumpsys wifi 2>/dev/null | /system/bin/grep -m 1 '^mOverrideCountryCode:'";
+    else if (!strcmp(action, "get-override")) cmd = "exec /system/bin/dumpsys wifi 2>/dev/null | /system/bin/grep -m 1 'mOverrideCountryCode'";
     else if (!strcmp(action, "get-country")) cmd = "exec /system/bin/cmd wifi get-country-code";
     else if (!strcmp(action, "country-us")) cmd = "exec /system/bin/cmd wifi force-country-code enabled US";
     else if (!strcmp(action, "country-cn")) cmd = "exec /system/bin/cmd wifi force-country-code enabled CN";
@@ -205,16 +226,39 @@ static int wlan_command(struct tx *t, const char *action, int budget, char *out,
     else if (!strcmp(action, "get-link")) cmd = "exec /system/bin/cmd wifi status";
     else if (!strcmp(action, "get-ipv4")) cmd = "/system/bin/ip -4 -o addr show dev wlan0";
     if (!cmd) return 126;
-    args[4] = (char *)cmd; return mt_command_n(args, budget, out, cap, written);
+    return run_shell_cmd(cmd, budget, out, cap, written);
 #endif
 }
+static int contains(const char *h, size_t n, const char *needle) {
+    size_t m = strlen(needle), i;
+    if (n < m) return 0;
+    for (i = 0; i + m <= n; i++) if (!memcmp(h + i, needle, m)) return 1;
+    return 0;
+}
 static int wlan_read(struct tx *t, const char *action) {
-    char out[256]; size_t n = 0;
+    char out[256]; size_t n = 0, i;
     if (wlan_command(t, action, 20000, out, sizeof out, &n)) return -1;
-    if ((n != 1 && !(n == 2 && out[1] == '\n') &&
-         !(n == 3 && out[1] == '\r' && out[2] == '\n')) ||
-        (out[0] != '0' && out[0] != '1')) return -1;
-    return out[0] - '0';
+    for (i = 0; i < n; i++) if (!out[i]) return -1;
+    while (n && (out[n - 1] == '\n' || out[n - 1] == '\r' ||
+                 out[n - 1] == ' ' || out[n - 1] == '\t')) n--;
+    if (n == 1) {
+        if (out[0] == '0') return 0;
+        if (out[0] == '1') return 1;
+        if (out[0] == '2' && !strcmp(action, "get-wifi")) return 1;
+        return -1;
+    }
+    if (n == 4 && !memcmp(out, "null", 4)) {
+        if (!strcmp(action, "get-scan")) return 0;
+        if (!strcmp(action, "get-wifi")) {
+            char link[1024]; size_t ln = 0;
+            if (!wlan_command(t, "get-link", 20000, link, sizeof link, &ln)) {
+                if (contains(link, ln, "Wifi is enabled") ||
+                    contains(link, ln, "Wifi is connected to")) return 1;
+                if (contains(link, ln, "Wifi is disabled")) return 0;
+            }
+        }
+    }
+    return -1;
 }
 static int wlan_write(struct tx *t, const char *action, int budget) {
     char out[256]; return wlan_command(t, action, budget, out, sizeof out, NULL) == 0;
@@ -231,11 +275,8 @@ static int cycle_delay(int milliseconds) {
     } while (current - start < milliseconds);
     return 1;
 }
-static int contains(const char *h, size_t n, const char *needle) {
-    size_t m = strlen(needle), i;
-    if (n < m) return 0;
-    for (i = 0; i + m <= n; i++) if (!memcmp(h + i, needle, m)) return 1;
-    return 0;
+static char up_cc(char c) {
+    return (c >= 'a' && c <= 'z') ? (char)(c - ('a' - 'A')) : c;
 }
 static int is_cc_char(char c) {
     return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
@@ -267,37 +308,67 @@ static int wlan_set_country(struct tx *t, const char *cc, int budget) {
     snprintf(buf, sizeof buf, "country-%c%c", lo0, lo1);
     return wlan_command(t, buf, budget, out, sizeof out, NULL) == 0;
 #else
-    char *args[] = {"/system/bin/runcon", "u:r:shell:s0", "/system/bin/sh", "-c", buf, NULL};
     (void)t;
     if (!is_alpha_cc(cc)) return 0;
     snprintf(buf, sizeof buf, "exec /system/bin/cmd wifi force-country-code enabled %c%c", cc[0], cc[1]);
-    return mt_command_n(args, budget, out, sizeof out, NULL) == 0;
+    return run_shell_cmd(buf, budget, out, sizeof out, NULL) == 0;
 #endif
 }
 static int country_parse(struct tx *t, int *override, char override_code[4],
                          char effective_code[4]) {
-    static const char prefix[] = "mOverrideCountryCode: ";
+    static const char key[] = "mOverrideCountryCode";
     static const char effective[] = "Wifi Country Code = ";
-    char out[256]; size_t n = 0, plen = sizeof prefix - 1;
-    if (wlan_command(t, "get-override", 20000, out, sizeof out, &n)) return -1;
-    if (n == plen + 5 && !memcmp(out, prefix, plen) &&
-        !memcmp(out + plen, "null", 4) && out[plen + 4] == '\n') {
-        *override = 0; override_code[0] = override_code[1] = override_code[2] = override_code[3] = 0;
+    char out[256]; size_t n = 0, i, klen = sizeof key - 1, elen = sizeof effective - 1;
+    int rc = wlan_command(t, "get-override", 20000, out, sizeof out, &n);
+    *override = 0; override_code[0] = override_code[1] = override_code[2] = override_code[3] = 0;
+    if (rc == 0) {
+        while (n && (out[n - 1] == '\n' || out[n - 1] == '\r' ||
+                     out[n - 1] == ' ' || out[n - 1] == '\t')) n--;
+        for (i = 0; i + klen <= n; i++) {
+            if (!memcmp(out + i, key, klen)) {
+                size_t pos = i + klen;
+                while (pos < n && (out[pos] == ' ' || out[pos] == '\t')) pos++;
+                if (pos >= n || (out[pos] != ':' && out[pos] != '=')) return -1;
+                pos++;
+                while (pos < n && (out[pos] == ' ' || out[pos] == '\t')) pos++;
+                if (n - pos == 4 && (!memcmp(out + pos, "null", 4) || !memcmp(out + pos, "NULL", 4))) {
+                    break;
+                }
+                if (n - pos == 2 && is_cc_char(up_cc(out[pos])) && is_cc_char(up_cc(out[pos + 1]))) {
+                    *override = 1;
+                    override_code[0] = up_cc(out[pos]);
+                    override_code[1] = up_cc(out[pos + 1]);
+                    break;
+                }
+                if (pos == n) break;
+                return -1;
+            }
+        }
+#ifdef MT_MOUNT_TXN_TEST
+        if (i + klen > n) return -1;
+#endif
+    } else {
+#ifdef MT_MOUNT_TXN_TEST
+        return -1;
+#endif
     }
-    else if (n == plen + 3 && !memcmp(out, prefix, plen) &&
-             is_cc_char(out[plen]) && is_cc_char(out[plen + 1]) && out[plen + 2] == '\n') {
-        *override = 1; override_code[0] = out[plen]; override_code[1] = out[plen + 1];
-        override_code[2] = override_code[3] = 0;
-    }
-    else return -1;
     n = 0;
-    plen = sizeof effective - 1;
-    if (wlan_command(t, "get-country", 20000, out, sizeof out, &n) ||
-        n != plen + 3 || memcmp(out, effective, plen) ||
-        !is_cc_char(out[plen]) || !is_cc_char(out[plen + 1]) || out[plen + 2] != '\n') return -1;
-    effective_code[0] = out[plen]; effective_code[1] = out[plen + 1];
-    effective_code[2] = effective_code[3] = 0;
-    return 0;
+    if (wlan_command(t, "get-country", 20000, out, sizeof out, &n)) return -1;
+    while (n && (out[n - 1] == '\n' || out[n - 1] == '\r' ||
+                 out[n - 1] == ' ' || out[n - 1] == '\t')) n--;
+    for (i = n; i >= elen; i--) {
+        if (!memcmp(out + i - elen, effective, elen)) {
+            size_t pos = i;
+            if (n - pos == 2 && is_cc_char(up_cc(out[pos])) && is_cc_char(up_cc(out[pos + 1]))) {
+                effective_code[0] = up_cc(out[pos]);
+                effective_code[1] = up_cc(out[pos + 1]);
+                effective_code[2] = effective_code[3] = 0;
+                return 0;
+            }
+            return -1;
+        }
+    }
+    return -1;
 }
 /* Accept any valid baseline (auto CN, existing override, 00, etc.) and record
  * the exact state so teardown restores it cleanly without colliding with third-party hooks. */
@@ -874,8 +945,11 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "inspect-wlan")) {
         int scan = wlan_read(&t, "get-scan"), wifi = wlan_read(&t, "get-wifi"), over;
         char override_code[4], code[4];
-        if (scan < 0 || wifi < 0 ||
-            country_parse(&t, &over, override_code, code)) return 4;
+        const char *step = scan < 0 ? "scan" : (wifi < 0 ? "wifi" : NULL);
+        if (step || country_parse(&t, &over, override_code, code)) {
+            printf("{\"error\":\"inspect_wlan\",\"step\":\"%s\"}\n", step ? step : "country");
+            return 4;
+        }
         printf("{\"scan\":%d,\"wifi\":%d,\"country_override\":%d,"
                "\"override_code\":\"%s\",\"country_code\":\"%s\","
                "\"read_only\":true}\n",

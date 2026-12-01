@@ -30,9 +30,9 @@ class RemoteKitTests(unittest.TestCase):
 
     @unittest.skipUnless(
         pubenv.assets_present(
-            "mt6639-6g-v0.4.1.zip",
-            "mt6639-bt-v0.2.0.zip",
-            "mt6639-hotspot-v0.3.1.zip",
+            "mt6639-6g-v0.4.3.zip",
+            "mt6639-bt-v0.2.1.zip",
+            "mt6639-hotspot-v0.3.2.zip",
             "mt6639-ui-lsposed-0.3.0.apk",
         ),
         pubenv.SKIP_RELEASE_ASSETS,
@@ -127,7 +127,7 @@ sys.exit(64)
             calls_txt = adb_log.read_text()
             su_txt = su_log.read_text()
             self.assertIn("-m 0700 /data/local/tmp/mt6639-kit-session", calls_txt)
-            self.assertIn("mt6639-6g-v0.4.1.zip", calls_txt)
+            self.assertIn("mt6639-6g-v0.4.3.zip", calls_txt)
             self.assertIn("mt6639-ui-lsposed-0.3.0.apk", calls_txt)
             self.assertIn("chown -R 0:0 /data/local/tmp/mt6639-kit-session && chmod 0700", su_txt)
             self.assertIn("sh /data/local/tmp/mt6639-kit-session/device_tablet_session.sh preflight", su_txt)

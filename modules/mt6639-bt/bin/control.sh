@@ -94,7 +94,15 @@ status() {
     marker=idle
     [ ! -f "$STATE/state" ] || marker=$(cat "$STATE/state")
     echo "state=$marker boot=$BOOT"
-    echo "bluetooth_on=$(settings get global bluetooth_on)"
+    bt_on=$(settings get global bluetooth_on 9>&- 2>/dev/null | tr -d '\r[:space:]')
+    case "$bt_on" in
+        0|1|2) ;;
+        *)
+            bt_on=$(timeout 5 cmd settings get global bluetooth_on 9>&- 2>/dev/null | tr -d '\r[:space:]')
+            [ -n "$bt_on" ] || bt_on=unknown
+            ;;
+    esac
+    echo "bluetooth_on=$bt_on"
     for key in $KEYS; do printf '%s=%s\n' "$key" "$(getprop "$key")"; done
     if [ -d "$STATE" ]; then verify_snapshot || return 70; fi
 }
@@ -169,6 +177,11 @@ check_bt_compatibility() {
 }
 
 [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || reject module_disabled_or_removing
+if [ -e "$MODDIR/SHA256SUMS" ] || [ -L "$MODDIR/SHA256SUMS" ]; then
+    [ -f "$MODDIR/SHA256SUMS" ] && [ ! -L "$MODDIR/SHA256SUMS" ] &&
+        (cd "$MODDIR" && sha256sum -c SHA256SUMS >/dev/null 2>&1) ||
+        reject module_asset_hash_mismatch
+fi
 bt_apk=$(resolve_bluetooth_apk) || reject unsupported_bluetooth_apex
 apk_hash=$(sha256sum "$bt_apk" 2>/dev/null) || reject unsupported_bluetooth_apex
 check_bt_compatibility "${apk_hash%% *}"

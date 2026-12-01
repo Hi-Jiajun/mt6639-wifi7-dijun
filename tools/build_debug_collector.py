@@ -15,13 +15,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = REPO_ROOT / "release/mt6639-candidate-20261026.json"
 DEFAULT_GUIDE = REPO_ROOT / "docs/群友自测安装与使用指南-dijun-violin-jinghu.md"
 PRIMARY_IDS = ("mt6639-6g", "mt6639-bt", "mt6639-hotspot", "mt6639-ui-lsposed")
-COLLECTOR_FILENAME = "mt6639-debug-collector-v0.1.1.zip"
+COLLECTOR_FILENAME = "mt6639-debug-collector-v0.1.2.zip"
 FIXED_ZIP_TIME = (2026, 11, 22, 0, 0, 0)
 
 MODULE_PROP = """id=mt6639-debug-collector
 name=MT6639 Debug Log Collector (Read-Only)
-version=v0.1.1
-versionCode=2
+version=v0.1.2
+versionCode=3
 author=mt6639-dijun
 description=纯只读诊断与原厂哈希采集模块（无开机脚本、不改系统）。刷入完成或点击「操作」按钮即在 Download 目录生成脱敏日志 mt6639-debug-*.txt。
 """
@@ -132,6 +132,27 @@ tail_redacted() {
     fi
 }
 
+safe_line() {
+    printf '%s' "$1" | tr '\r\n' '  ' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | redact_stream
+}
+
+read_setting_probe() {
+    key=$1
+    c_out=$(cmd settings get global "$key" 2>&1)
+    c_rc=$?
+    c_clean=$(printf '%s' "$c_out" | tr '\r\n' '  ' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    if [ "$c_rc" = 0 ] && [ -n "$c_clean" ]; then
+        printf '%s (via=cmd,rc=0)\n' "$(printf '%s' "$c_clean" | redact_stream)"
+        return 0
+    fi
+    s_out=$(settings get global "$key" 2>&1)
+    s_rc=$?
+    s_clean=$(printf '%s' "$s_out" | tr '\r\n' '  ' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    printf 'cmd=%s(rc=%s) settings=%s(rc=%s)\n' \
+        "$(printf '%s' "$c_clean" | redact_stream)" "$c_rc" \
+        "$(printf '%s' "$s_clean" | redact_stream)" "$s_rc"
+}
+
 device=$(getprop ro.product.device 2>/dev/null || echo unknown)
 safe_dev=$(printf '%s' "$device" | tr -cd 'A-Za-z0-9_-')
 [ -n "$safe_dev" ] || safe_dev=unknown
@@ -153,6 +174,22 @@ case "$wifi_raw" in *"Wifi is enabled"*) wifi_on=1 ;; esac
 wifi_conn=0
 case "$wifi_raw" in *'Wifi is connected to "'*) wifi_conn=1 ;; esac
 country=$(cmd wifi get-country-code 2>/dev/null | tail -n 1 || true)
+scan_always_cmd=$(read_setting_probe wifi_scan_always_enabled)
+wifi_on_cmd=$(read_setting_probe wifi_on)
+airplane_cmd=$(read_setting_probe airplane_mode_on)
+override_cc_raw=$(dumpsys wifi 2>/dev/null | grep -m 1 mOverrideCountryCode 2>&1)
+override_cc_rc=$?
+runcon_wifi_raw=$(timeout 4 runcon u:r:shell:s0 sh -c 'cmd wifi get-country-code' 2>&1)
+runcon_wifi_rc=$?
+runcon_settings_raw=$(timeout 4 runcon u:r:shell:s0 sh -c 'cmd settings get global wifi_on' 2>&1)
+runcon_settings_rc=$?
+if [ -f "$ADB_BASE/modules/mt6639-6g/bin/native.sh" ]; then
+    iwl_raw=$(timeout 15 sh "$ADB_BASE/modules/mt6639-6g/bin/native.sh" "$ADB_BASE/modules/mt6639-6g" ready 2>&1)
+    iwl_rc=$?
+    inspect_wlan_live="$(safe_line "$iwl_raw") (rc=$iwl_rc)"
+else
+    inspect_wlan_live="absent(rc=127)"
+fi
 
 band_info=$(iw phy 2>/dev/null | awk '
     $1 == "*" && $3 == "MHz" {
@@ -269,6 +306,13 @@ done
     echo "WIFI_ON=$wifi_on"
     echo "WIFI_CONNECTED=$wifi_conn"
     echo "COUNTRY=$(printf '%s' "$country" | redact_stream)"
+    echo "SCAN_ALWAYS_CMD=$scan_always_cmd"
+    echo "WIFI_ON_CMD=$wifi_on_cmd"
+    echo "AIRPLANE_MODE_CMD=$airplane_cmd"
+    echo "OVERRIDE_CC_LINE=$(safe_line "$override_cc_raw") (rc=$override_cc_rc)"
+    echo "RUNCON_WIFI_PROBE=$(safe_line "$runcon_wifi_raw") (rc=$runcon_wifi_rc)"
+    echo "RUNCON_SETTINGS_PROBE=$(safe_line "$runcon_settings_raw") (rc=$runcon_settings_rc)"
+    echo "INSPECT_WLAN_LIVE=$inspect_wlan_live"
     if [ -f "$ADB_BASE/mt6639-6g/country.conf" ] && [ ! -L "$ADB_BASE/mt6639-6g/country.conf" ]; then
         echo "TARGET_COUNTRY_CONF=$(tr -d '\r\n' < "$ADB_BASE/mt6639-6g/country.conf" 2>/dev/null | redact_stream)"
     else
@@ -280,11 +324,15 @@ done
     echo "SIXG_ACTIVE_TX=${active_tx##*/}"
     echo "--- mt6639-6g/apply.log (tail 30) ---"
     tail_redacted "$ADB_BASE/mt6639-6g/apply.log" 30
+    echo "--- mt6639-6g/softreboot-watch/watch.log (tail 15) ---"
+    tail_redacted "$ADB_BASE/mt6639-6g/softreboot-watch/watch.log" 15
     if [ -n "$latest_tx" ]; then
         echo "--- latest tx (${latest_tx##*/}) guardian.log ---"
         tail_redacted "$latest_tx/guardian.log" 20
         echo "--- latest tx guardian-stderr.log ---"
         tail_redacted "$latest_tx/guardian-stderr.log" 20
+        echo "--- latest tx apply-wrapper.log ---"
+        tail_redacted "$latest_tx/apply-wrapper.log" 15
     fi
 
     echo
@@ -413,7 +461,7 @@ def build_group_pack(manifest_path: Path, pack_dir: Path, repo: Path, guide_path
         "id": "mt6639-debug-collector",
         "file": COLLECTOR_FILENAME,
         "sha256": collector_sha,
-        "version": "0.1.1",
+        "version": "0.1.2",
     })
 
     guide_copied = False

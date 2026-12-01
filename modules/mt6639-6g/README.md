@@ -1,8 +1,12 @@
-# MT6639 6GHz v0.3.0
+# MT6639 6GHz v0.4.3
 
-本版合并外部贡献者 `@xiatian410` 在公开仓 PR #1（`v0.3.0-dijun.1`～`v0.3.3-dijun.1` 迭代）提交的 OS4 组件兼容表、私有工作目录权限收敛与模块动态状态卡，并补充主仓对 `$WORK/transactions` 祖先目录权限收敛与 `awk` 环境变量注入加固，统一发布为 `v0.3.0`（`versionCode=22`）。
+本模块支持小米 15S Pro（`dijun` HyperOS 4）、小米平板 7S Pro（`violin` HyperOS 3/4）与小米平板 7 Ultra（`jinghu` HyperOS 3/4）：在 Linux `6.18.*`（HyperOS 4）使用原生 AArch64 PIE 事务执行器 `mount-txn`，在缺少 `STATX_MNT_ID_UNIQUE` 的 Linux `6.6.*`（HyperOS 3）自动回退受检事务执行器 `legacy-66-txn.sh`。
 
-v0.3.0 修复模块工作目录 `/data/adb/mt6639-6g`（及已存在的 `/data/adb/mt6639-6g/transactions`）为 `0777` 时，原生启用/恢复都在目录检查返回 `64` 的问题。共享入口在写日志/锁/状态前创建或修正工作目录为 `0700`（存在 `transactions` 子目录时同样非递归收敛为 `0700`），核对 root 所有权和最终权限，拒绝符号链接、普通文件或外来所有者；不递归 chmod 子项。原生祖先目录检查保持不变。
+v0.4.3 在合并社区贡献者 `@xiatian410` PR #1（OS4 组件兼容表、私有工作目录权限收敛与动态状态卡）的基础上，进一步补齐：
+- **国家码自适应与持久化选项**：默认 `auto` 策略在设备已处于 6GHz 放行地区（如 `US`/`JP`/`TW`/`GB` 等）时保留当前国家码不覆盖，仅在 `CN`/`00` 基线临时切至 `US` 并在恢复时按原基线精确还原；支持 `/data/adb/mt6639-6g/country.conf` 持久化配置 `auto`、`keep` 或任意非 `CN` 的两位大写国家码，并在 KernelSU 动态状态卡实时回显 `国家码：<策略>`。
+- **临时 Root 与系统设置容错**：`sh_shell` 支持 `runcon u:r:shell:s0` 异常时自动回退直调并统一关闭 `7/8/9` 锁句柄防 SELinux AVC；`wifi_scan_always_enabled=null`、`wifi_on=2`（飞行模式开 Wi-Fi）及 `wifi_on=null` 均在主事务、`refresh-6g.sh` 与 `softreboot-watch.sh` 全路径对齐处理；断网状态关闭事务时跳过联网等待。
+
+历史 v0.3.0 修复模块工作目录 `/data/adb/mt6639-6g`（及已存在的 `/data/adb/mt6639-6g/transactions`）为 `0777` 时，原生启用/恢复都在目录检查返回 `64` 的问题。共享入口在写日志/锁/状态前创建或修正工作目录为 `0700`（存在 `transactions` 子目录时同样非递归收敛为 `0700`），核对 root 所有权和最终权限，拒绝符号链接、普通文件或外来所有者；不递归 chmod 子项。原生祖先目录检查保持不变。
 
 **从已失败版本更新后请重启。** 旧事务、日志和状态保留；既有跨启动流程只有在当前/初始化挂载空间均无目标覆盖、组件及原厂配置核对通过后，才归档旧记录并尝试新事务。不会把 `rc=64` 或空日志当作可删除事务的证明，同一启动下不会直接清空记录。
 
@@ -41,6 +45,8 @@ sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g status
 sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g enable
 sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g refresh
 sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g disable
+sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g get-country
+sh /data/adb/modules/mt6639-6g/bin/control.sh /data/adb/modules/mt6639-6g set-country auto|keep|JP|US|...
 ```
 
 `refresh` 用于已经发生 soft reboot、事务和 guardian 仍属同一 kernel boot，但 `iw phy` 已无启用的目标 6135MHz 信道时。它只允许 `u:r:ksu:s0` + Enforcing，要求模块默认值、active state、guardian、事务 boot 和当前 cfg bind 全部一致，然后读取当前 country override，按 `scan-off → country US → Wi-Fi off/on` 重建，再恢复扫描和原 country override（仅失败时）并最多 6 次回读目标信道。解析兼容 `6135.0 MHz` 小数格式、忽略 `(disabled)` 频点，其它 6GHz 频点不能替代 6135。6135 已注册时不触碰无线；启用瞬时失败只重试一次；失败时保留 active 事务并恢复扫描/国家设置。HUP/INT/TERM 中断执行相同恢复。不要把 refresh 当作 cold boot 或模块安装后的自动重注册，也不能在 AP/网络要求禁止无线写操作的窗口运行。

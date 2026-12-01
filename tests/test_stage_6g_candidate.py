@@ -26,7 +26,7 @@ class Stage6gCandidateTests(unittest.TestCase):
     def test_pinned_candidate_is_loaded_and_plan_stops_before_reboot(self):
         candidate = STAGE.load_candidate(MANIFEST, REPO)
         self.assertEqual(candidate.artifact_id, "mt6639-6g")
-        self.assertEqual(candidate.version, "v0.4.1")
+        self.assertEqual(candidate.version, "v0.4.3")
         plan = STAGE.plan_steps(candidate)
         self.assertEqual(
             [step["id"] for step in plan],
@@ -94,7 +94,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                 "elif cmd.startswith('sha256sum /odm/firmware/wifi.cfg'): print('e4dcd846f31077864932b499d462cfd6a8ca1befc6386f502813e0ba053cc154  /odm/firmware/wifi.cfg')\n"
                 "elif cmd.startswith('sha256sum /data/local/tmp/mt6639-stage-AAAAAA/candidate.zip'): print(os.environ['FAKE_CANDIDATE_HASH']+'  candidate.zip')\n"
                 "elif cmd.startswith('/data/adb/ksud module install '): staged.touch(); print('installed')\n"
-                "elif cmd=='cat /data/adb/modules_update/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                "elif cmd=='cat /data/adb/modules_update/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                 "elif cmd.startswith('cd /data/adb/modules_update/mt6639-6g'): print('SHA256SUMS: OK')\n"
                 "else: print('unexpected:'+cmd, file=sys.stderr); sys.exit(70)\n",
                 encoding="utf-8")
@@ -188,7 +188,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                 "elif cmd=='getprop ro.build.fingerprint': print('Xiaomi/dijun/dijun:17/CP2A.260605.016/OS4.0.0.19.XODCNXM:user/release-keys')\n"
                 "elif cmd=='uname -r': print('6.18.21-android17-5-g1d099fcb35e0-abogki538445360-4k')\n"
                 "elif cmd=='getenforce': print('Enforcing')\n"
-                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                 "elif cmd=='cat /proc/sys/kernel/random/boot_id': print('22222222-2222-4222-8222-222222222222')\n"
                 "elif cmd.endswith('control.sh /data/adb/modules/mt6639-6g status'): print('state=active\\nactive_tx=/data/adb/mt6639-6g/transactions/t-new\\nguardian=alive')\n"
                 "elif cmd=='iw phy': print('Band 1: 2412 MHz\\nBand 2: 5180 MHz')\n"
@@ -229,7 +229,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                 "elif cmd=='getprop ro.build.fingerprint': print('Xiaomi/dijun/dijun:17/CP2A.260605.016/OS4.0.0.19.XODCNXM:user/release-keys')\n"
                 "elif cmd=='uname -r': print('6.18.21-android17-5-g1d099fcb35e0-abogki538445360-4k')\n"
                 "elif cmd=='getenforce': print('Enforcing')\n"
-                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                 "elif cmd=='cat /proc/sys/kernel/random/boot_id': print('22222222-2222-4222-8222-222222222222')\n"
                 "elif cmd.endswith('control.sh /data/adb/modules/mt6639-6g status'): print('state=active\\nactive_tx=/data/adb/mt6639-6g/transactions/t-new\\nguardian=alive')\n"
                 "elif cmd=='iw phy':\n"
@@ -264,7 +264,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                 "elif cmd=='getprop ro.build.fingerprint': print('Xiaomi/dijun/dijun:17/CP2A.260605.016/OS4.0.0.19.XODCNXM:user/release-keys')\n"
                 "elif cmd=='uname -r': print('6.18.21-android17-5-g1d099fcb35e0-abogki538445360-4k')\n"
                 "elif cmd=='getenforce': print('Enforcing')\n"
-                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                 "elif cmd=='cat /proc/sys/kernel/random/boot_id': print('22222222-2222-4222-8222-222222222222')\n"
                 "elif cmd.endswith('control.sh /data/adb/modules/mt6639-6g status'): print('state=active\\nactive_tx=/data/adb/mt6639-6g/transactions/t-new\\nguardian=alive')\n"
                 "elif cmd=='iw phy': print('    * 6135.0 MHz [37] (disabled)')\n"
@@ -296,7 +296,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                 "elif cmd=='getprop ro.build.fingerprint': print('Xiaomi/dijun/dijun:17/CP2A.260605.016/OS4.0.0.19.XODCNXM:user/release-keys')\n"
                 "elif cmd=='uname -r': print('6.18.21-android17-5-g1d099fcb35e0-abogki538445360-4k')\n"
                 "elif cmd=='getenforce': print('Enforcing')\n"
-                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                "elif cmd=='cat /data/adb/modules/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                 "elif cmd=='cat /proc/sys/kernel/random/boot_id': print('22222222-2222-4222-8222-222222222222')\n"
                 "elif cmd.endswith('control.sh /data/adb/modules/mt6639-6g status'): print('state=active\\nactive_tx=/data/adb/mt6639-6g/transactions/t-new\\nguardian=alive')\n"
                 "elif cmd=='iw phy': print('    * 5955.0 MHz [1]')\n"
@@ -396,7 +396,7 @@ class Stage6gCandidateTests(unittest.TestCase):
                     "elif cmd.startswith('sha256sum /odm/firmware/wifi.cfg'): print(os.environ['FAKE_CFG_SHA']+'  /odm/firmware/wifi.cfg')\n"
                     "elif cmd.startswith('sha256sum /data/local/tmp/mt6639-stage-AAAAAA/candidate.zip'): print(os.environ['FAKE_CAND_SHA']+'  candidate.zip')\n"
                     "elif cmd.startswith('/data/adb/ksud module install '): print('installed')\n"
-                    "elif cmd=='cat /data/adb/modules_update/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.1\\nversionCode=24')\n"
+                    "elif cmd=='cat /data/adb/modules_update/mt6639-6g/module.prop': print('id=mt6639-6g\\nversion=v0.4.3\\nversionCode=26')\n"
                     "elif cmd.startswith('cd /data/adb/modules_update/mt6639-6g'): print('SHA256SUMS: OK')\n"
                     "else: print('unexpected:'+str(cmd), file=sys.stderr); sys.exit(70)\n",
                     encoding="utf-8",

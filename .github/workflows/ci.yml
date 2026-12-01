@@ -32,5 +32,10 @@ jobs:
           command -v aapt2 || echo "aapt2: not available, APK checks will skip"
           command -v javac || echo "javac: not available, Java fixtures will skip"
 
+      - name: Shell syntax gate
+        run: |
+          set -eu
+          find modules tools tests -type f -name '*.sh' -print0 | xargs -0 -n 1 sh -n
+
       - name: Offline test suite
         run: python3 -m unittest discover -s tests -v

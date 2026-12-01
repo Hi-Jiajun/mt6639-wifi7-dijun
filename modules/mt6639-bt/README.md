@@ -1,6 +1,6 @@
 # MT6639 LE Audio Host profile 模块
 
-适用于 Xiaomi 15S Pro（`dijun`）、Xiaomi Pad 7S Pro 12.5（`violin`）、Xiaomi Pad 7 Ultra 14（`jinghu`）的 HyperOS 3 / HyperOS 4 固件，由 KernelSU 管理 root 和模块。独立于 6GHz 模块；启用前动态定位 `/apex/com.android.bt/app/*/Bluetooth.apk` 并按 `compatibility.conf` 核对设备代号与 Bluetooth APK SHA256（取代脆弱的整包 build fingerprint 锁定），防止 APEX 独立更新后误用。
+适用于 Xiaomi 15S Pro（`dijun`）、Xiaomi Pad 7S Pro 12.5（`violin`）、Xiaomi Pad 7 Ultra 14（`jinghu`）的 HyperOS 3 / HyperOS 4 固件，由 KernelSU 管理 root 和模块。独立于 6GHz 模块；`v0.2.1` 起打包生成包内 `SHA256SUMS`（剔除安装器移除的 `customize.sh` 与 `README.md`），启用前先校验模块资产完整性，再动态定位 `/apex/com.android.bt/app/*/Bluetooth.apk` 并按 `compatibility.conf` 核对设备代号与 Bluetooth APK SHA256（取代脆弱的整包 build fingerprint 锁定），防止 APEX 独立更新后误用。
 
 默认开放本机已真实加载的六个 Host profile：BAP unicast client、broadcast source/assistant、CSIP coordinator、VCP controller、MCP server。它只开放 Host 入口，不伪造控制器能力、不强制 LC3，也不代表广播 sink、CIS/BIS、耳机互通或音频播放已验证。传统蓝牙、配对数据、offload 配置和 HAP 保持原路径。
 

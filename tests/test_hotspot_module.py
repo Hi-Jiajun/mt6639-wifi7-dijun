@@ -343,7 +343,8 @@ process_one() { echo process >> "$D/calls"; }
                     "bin/twt_recover.sh", "SHA256SUMS", "ASSET-PROVENANCE.txt",
                 }:
                     self.assertIn(required, names)
-                self.assertIn("version=v0.3.1", archive.read("module.prop").decode())
+                self.assertIn("version=v0.3.2", archive.read("module.prop").decode())
+                self.assertIn("7>&-", archive.read("bin/control.sh").decode())
                 self.assertFalse(any(name.endswith(("ap.key", "reconnect.key")) for name in names))
                 self.assertFalse(any(name.startswith(("outputs/", "local/")) for name in names))
                 sums = archive.read("SHA256SUMS").decode()

@@ -32,6 +32,13 @@ if grep -R -n -E 'BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|(gh[pousr]_|github_pat_)
     exit 69
 fi
 
+(
+    cd "$TMP/module"
+    find . -type f ! -name SHA256SUMS ! -name customize.sh ! -name README.md -print | LC_ALL=C sort |
+        sed 's#^\./##' | xargs sha256sum > SHA256SUMS
+)
+chmod 0644 "$TMP/module/SHA256SUMS"
+
 find "$TMP/module" -exec touch -t 202610260000 {} +
 (
     cd "$TMP/module"

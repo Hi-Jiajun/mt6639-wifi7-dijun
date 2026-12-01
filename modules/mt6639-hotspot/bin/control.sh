@@ -454,7 +454,7 @@ start_session() {
     MT6639_HOTSPOT_UPSTREAM=$effective_upstream \
         MODULE_GUARD_DIR=$MODDIR GUARDIAN_HOLD_SECONDS=$hold nohup setsid sh \
         "$task/softap_native_once.sh" "$task" run-tether "$band" "$width" \
-        > "$task/session.log" 2>&1 < /dev/null &
+        > "$task/session.log" 2>&1 7>&- < /dev/null &
     pid=$!
     printf '%s\n' "$pid" > "$PID_FILE" || return 70
     awk '{print $22}' "/proc/$pid/stat" > "$RUN_START_FILE" || return 70

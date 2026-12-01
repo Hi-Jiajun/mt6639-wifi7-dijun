@@ -116,9 +116,9 @@ cmd_stage_from_dir() {
     [ -f "$stage_dir/SHA256SUMS" ] || fail SUMS_MISSING "missing SHA256SUMS"
     (cd "$stage_dir" && sha256sum -c SHA256SUMS >/dev/null 2>&1) || fail SHA_MISMATCH "kit artifact checksum mismatch"
 
-    /data/adb/ksud module install "$stage_dir/mt6639-6g-v0.4.1.zip" || fail INSTALL_6G "ksud install mt6639-6g failed"
-    /data/adb/ksud module install "$stage_dir/mt6639-bt-v0.2.0.zip" || fail INSTALL_BT "ksud install mt6639-bt failed"
-    /data/adb/ksud module install "$stage_dir/mt6639-hotspot-v0.3.1.zip" || fail INSTALL_HS "ksud install mt6639-hotspot failed"
+    /data/adb/ksud module install "$stage_dir/mt6639-6g-v0.4.3.zip" || fail INSTALL_6G "ksud install mt6639-6g failed"
+    /data/adb/ksud module install "$stage_dir/mt6639-bt-v0.2.1.zip" || fail INSTALL_BT "ksud install mt6639-bt failed"
+    /data/adb/ksud module install "$stage_dir/mt6639-hotspot-v0.3.2.zip" || fail INSTALL_HS "ksud install mt6639-hotspot failed"
 
     for m in mt6639-6g mt6639-hotspot; do
         if [ -f "/data/adb/modules_update/$m/SHA256SUMS" ]; then

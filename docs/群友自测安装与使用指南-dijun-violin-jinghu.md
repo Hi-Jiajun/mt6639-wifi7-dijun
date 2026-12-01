@@ -9,11 +9,11 @@
 
 | 文件名 | 作用 | 是否必装 / 适配说明 |
 |---|---|---|
-| `mt6639-6g-v0.4.1.zip` | **解锁 Wi-Fi 6 GHz（Band 4 共 60 信道）与 6 GHz Wi-Fi 7 关联**（新增国家码自适应/自定义与断网干净恢复） | 按需刷入；支持 `dijun` (HyperOS 4)、`violin` / `jinghu` (HyperOS 3 与 4) |
-| `mt6639-bt-v0.2.0.zip` | **开放蓝牙 LE Audio 6 项 Host Profile**（单播客户端、广播源/助手、CSIP/VCP/MCP） | 按需刷入，独立模块；支持 `dijun` (OS4)、`violin` / `jinghu` (OS3/OS4) |
-| `mt6639-hotspot-v0.3.1.zip` | **原生 Wi-Fi 7（802.11be EHT）热点**（支持 2.4G / 5G / 6G 及最高 320 MHz；支持平板无卡纯本地直连、状态自动刷新及重启自动退场） | 按需刷入；支持 `dijun` (OS4)、`violin` / `jinghu` (OS3/OS4) |
+| `mt6639-6g-v0.4.3.zip` | **解锁 Wi-Fi 6 GHz（Band 4 共 60 信道）与 6 GHz Wi-Fi 7 关联**（新增国家码自适应/自定义、临时 Root 容错与断网干净恢复） | 按需刷入；支持 `dijun` (HyperOS 4)、`violin` / `jinghu` (HyperOS 3 与 4) |
+| `mt6639-bt-v0.2.1.zip` | **开放蓝牙 LE Audio 6 项 Host Profile**（单播客户端、广播源/助手、CSIP/VCP/MCP，含包内完整性校验） | 按需刷入，独立模块；支持 `dijun` (OS4)、`violin` / `jinghu` (OS3/OS4) |
+| `mt6639-hotspot-v0.3.2.zip` | **原生 Wi-Fi 7（802.11be EHT）热点**（支持 2.4G / 5G / 6G 及最高 320 MHz；支持平板无卡纯本地直连、状态自动刷新及重启自动退场） | 按需刷入；支持 `dijun` (OS4)、`violin` / `jinghu` (OS3/OS4) |
 | `mt6639-ui-lsposed-0.3.0.apk` | **系统设置增强插件**：为系统 Wi-Fi 列表补齐 `2.4G / 5G / 6G` 角标，并在「个人热点」页面增加 MT6639 控制面板 | 配套 UI 插件（需 Zygisk Next + LSPosed）；三机型 HyperOS 3/4 通用 |
-| `mt6639-debug-collector-v0.1.1.zip` | **纯只读诊断日志导出器**（无开机自启、不改任何系统状态），自动导出脱敏排障日志与原厂固件哈希 | 可选排障工具；遇到任何不生效、哈希不匹配或需要反馈问题时刷入 |
+| `mt6639-debug-collector-v0.1.2.zip` | **纯只读诊断日志导出器**（无开机自启、不改任何系统状态），自动导出脱敏排障日志与原厂固件哈希 | 可选排障工具；遇到任何不生效、哈希不匹配或需要反馈问题时刷入 |
 
 ---
 
@@ -23,7 +23,7 @@
 - **小米平板 7S Pro（`violin`）**：当前已直接收录官方 **HyperOS 3**（Linux `6.6.118`）与 **HyperOS 4**（Linux `6.18.21`）固件哈希，全套有效。
 - **小米平板 7 Ultra（`jinghu`）**：当前已直接收录官方 **HyperOS 3**（Linux `6.6.118`）与 **HyperOS 4**（Linux `6.18.21`）固件哈希，全套有效。
 - **小米 15S Pro（`dijun`）**：当前最新版对 **HyperOS 4（Linux `6.18.21`）** 已收录全部 4 个模块对应哈希；**暂未收录 `dijun` HyperOS 2 / HyperOS 3 旧版系统哈希**。
-- **小版本 OTA 安全门控机制**：如果手机/平板刷了尚未录入哈希表的新小版本 OTA，`mt6639-6g` / `mt6639-bt` / `mt6639-hotspot` 会严格核对原厂组件哈希并**安全拒绝启用**，不会强行挂载导致断网；此时直接刷入 `mt6639-debug-collector-v0.1.1.zip` 把 `Download` 目录里的脱敏日志发给作者即可快速补录适配。
+- **小版本 OTA 安全门控机制**：如果手机/平板刷了尚未录入哈希表的新小版本 OTA，`mt6639-6g` / `mt6639-bt` / `mt6639-hotspot` 会严格核对原厂组件哈希并**安全拒绝启用**，不会强行挂载导致断网；此时直接刷入 `mt6639-debug-collector-v0.1.2.zip` 把 `Download` 目录里的脱敏日志发给作者即可快速补录适配。
 
 ### 2. 前置 Root 环境要求
 1. **KernelSU**（含基于 KernelSU 且上下文为 `u:r:ksu:s0` 的分支管理器）。
@@ -35,7 +35,7 @@
 ## 三、手机/平板本地安装步骤（3 分钟，无需电脑）
 
 1. **刷入 KernelSU 模块**  
-   打开 KernelSU 管理器 -> 进入「模块」页 -> 点击「安装」-> 依次选择需要测试的 `.zip`（`mt6639-6g-v0.4.1.zip`、`mt6639-bt-v0.2.0.zip`、`mt6639-hotspot-v0.3.1.zip`）。  
+   打开 KernelSU 管理器 -> 进入「模块」页 -> 点击「安装」-> 依次选择需要测试的 `.zip`（`mt6639-6g-v0.4.3.zip`、`mt6639-bt-v0.2.1.zip`、`mt6639-hotspot-v0.3.2.zip`）。  
    先不要急着点重启，等下面 APK 配置完一并重启 1 次即可。
 2. **安装并勾选 LSPosed 模块（如使用 UI 面板/角标）**  
    直接像普通软件一样安装 `mt6639-ui-lsposed-0.3.0.apk` -> 打开 **LSPosed 管理器 -> 模块 -> 开启 `MT6639 Wi-Fi 6G badges` -> 在作用域里只勾选「系统设置 (`com.android.settings`)」**。
@@ -91,7 +91,7 @@
 - Wi-Fi 列表看不到 `6G` 角标，或个人热点页面未出现控制面板。
 
 **导出方法（10 秒完成，无需重启）**：
-1. 打开 KernelSU 管理器 -> 进入「模块」-> 安装 **`mt6639-debug-collector-v0.1.1.zip`**。
+1. 打开 KernelSU 管理器 -> 进入「模块」-> 安装 **`mt6639-debug-collector-v0.1.2.zip`**。
    - **刷入完成瞬间就已经自动导出一份当前日志**（安装界面最后一屏会显示保存路径）；
    - 如果之前已经安装过它，测完复现问题后只需要在模块页点击 `MT6639 Debug Log Collector` 的 **「操作 / 执行」** 按钮即可重新生成一份最新日志。
 2. 打开系统 **「文件管理 -> Download（下载）文件夹」**，找到文件名类似：  

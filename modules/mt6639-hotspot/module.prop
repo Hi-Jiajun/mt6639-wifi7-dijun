@@ -1,6 +1,6 @@
 id=mt6639-hotspot
 name=MT6639 Native EHT Hotspot
-version=v0.3.1
-versionCode=32
+version=v0.3.2
+versionCode=33
 author=mt6639-dijun
-description=v0.3.1 adds periodic idle readiness snapshot refresh for Settings UI and checked cross-boot idle session retirement (reconcile). Built on v0.3.0 (dijun/violin/jinghu HyperOS 3 & 4, LocalHotspotState / CONNECTIVITY_SCOPE_LOCAL for Wi-Fi-only tablets, status-v4).
+description=v0.3.2 closes action.lock fd across detached runner launch and strips CRLF in Wi-Fi status checks. Built on v0.3.1 (dijun/violin/jinghu HyperOS 3 & 4, LocalHotspotState for Wi-Fi-only tablets, status-v4, cross-boot reconcile).

@@ -24,7 +24,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | `tools/` | 只读巡检、DUP/OFDMA/打孔取证、F01-F10 矩阵运行器、自测日志收集器构建、发布审计；依赖 Python 3 标准库 |
-| `tests/` | 主机侧离线测试（481 项），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
+| `tests/` | 主机侧离线测试（484 项），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
 | `native/` | 原生夹具源码：恢复事务、netdev、mlo-gate、hostapd、TWT 桥 |
 | `modules/` | KernelSU / LSPosed 模块源码与可复现构建脚本 |
 | `docs/` | 精选研究记录 44 篇：能力台账、安装与测试指南、门禁分析、逐项验证与部署/构建说明 |
@@ -72,17 +72,17 @@ python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb \
 
 ## Release 构件
 
-`v0.3.0-pre`（预发布，多设备适配与国家码自定义候选，非稳定版）包含以下独立构件与一站式分发集合包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
+`v0.3.1-pre`（预发布，多设备适配、国家码自定义与临时 Root 兼容加固候选，非稳定版）包含以下独立构件与一站式分发集合包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
 
 | 构件 | 说明 | SHA-256（同时见 `release/SHA256SUMS`） |
 | --- | --- | --- |
-| `mt6639-6g-v0.4.1.zip` | 6G 模块 `v0.4.1`（`24`） | `4358a6cfe723966568b8a0c47b803076284cdebd05ca7246e18862bd8f02a23b` |
-| `mt6639-hotspot-v0.3.1.zip` | 热点模块 `v0.3.1`（`32`） | `a5dfb8c173535afcbfc87553b9e13e37c752b407b6a04add117f35005c1c8d01` |
-| `mt6639-bt-v0.2.0.zip` | 蓝牙模块 `v0.2.0`（`4`） | `e3ed3b48a4caff8f7ab1ebfb5153a150fd1cbe6ebf2b98eafa522292561e339e` |
+| `mt6639-6g-v0.4.3.zip` | 6G 模块 `v0.4.3`（`26`） | `5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d` |
+| `mt6639-hotspot-v0.3.2.zip` | 热点模块 `v0.3.2`（`33`） | `e70f34624b76c0117cc1909225dc93ca2018c9d6f8aaf5deff3452a6d74534dc` |
+| `mt6639-bt-v0.2.1.zip` | 蓝牙模块 `v0.2.1`（`5`） | `fe1bafd390fa8120dcf4e457d391556df2331ba8b23b7f1a836a820528466517` |
 | `mt6639-ui-lsposed-0.3.0.apk` | UI 增强模块 `0.3.0`（`14`） | `3bd8da0594c07975ed637b4c5a4baca40187a3bf4e69b908f3cbad1aba4ae483` |
-| `mt6639-debug-collector-v0.1.1.zip` | 只读日志收集器 `v0.1.1`（`2`） | `94a0881423d0764d15d28ee4a3fe5eb52b3c5ff186e3c1ec6603b2364689609e` |
+| `mt6639-debug-collector-v0.1.2.zip` | 只读日志收集器 `v0.1.2`（`3`） | `181c930440b5ba0732f8207de02dae34a38dcae70c132c73b7be9a74140e2070` |
 | `mt6639-aware-service-0.1.3.apk` | Aware 服务 `0.1.3`（`4`） | `42a75c62aa4dc00f310611eac74ccc7addf2e6ece4782287cf3c66fe410e86e7` |
-| `mt6639-group-test-pack-20261122-v0.4.1.zip` | 自测整合包（先解压再逐个刷入内部模块与 APK） | `7bed1de252e2bf4a44882191a428447cd938b36a1661b737b44bb5fec75ae245` |
+| `mt6639-group-test-pack-20261202-v0.4.3.zip` | 自测整合包（先解压再逐个刷入内部模块与 APK） | `9c85abc6d2db225c8ecb7acdfbb5547aa7efa5089771fa98a50e0b1fc1d117c5` |
 
 这些是候选，不是"全功能可用"承诺：6G 模块在 Enforcing 生命周期、冷启动、长稳上仍有未完成项；热点模块默认关闭；Aware / 并发门禁只用于有界实验，不要在实验范围外启用。
 

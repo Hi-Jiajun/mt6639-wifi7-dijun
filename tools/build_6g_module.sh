@@ -9,7 +9,7 @@ OUT=$1
 [ ! -e "$OUT" ] || { echo 'REJECT output_exists' >&2; exit 73; }
 [ -f "$SOURCE/module.prop" ] && [ -f "$NATIVE" ] || exit 66
 [ "$(sha256sum "$NATIVE" | awk '{print $1}')" = \
-    66646480d4421b48f11defbd371338dbf6ef5c45ddb1d0828497e556a6d4b19b ] ||
+    03c28e58841a67c99625d98d13a28906937eb6bf808bc634eb1c47698ad38c68 ] ||
     { echo 'REJECT mount_txn_hash' >&2; exit 69; }
 
 PARENT=$(dirname -- "$OUT")
@@ -59,7 +59,7 @@ source_tree_sha256=$(
 )
 {
     echo "source_tree_sha256=$source_tree_sha256"
-    echo "mount_txn_sha256=66646480d4421b48f11defbd371338dbf6ef5c45ddb1d0828497e556a6d4b19b"
+    echo "mount_txn_sha256=03c28e58841a67c99625d98d13a28906937eb6bf808bc634eb1c47698ad38c68"
     echo "release_status=candidate_uninstalled"
 } > "$TMP/module/ASSET-PROVENANCE.txt"
 

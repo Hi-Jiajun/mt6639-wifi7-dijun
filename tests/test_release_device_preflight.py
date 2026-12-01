@@ -41,9 +41,9 @@ class ReleaseDevicePreflightTests(unittest.TestCase):
 
     def test_release_versions_and_path_are_pinned(self):
         source = SCRIPT.read_text(encoding="utf-8")
-        self.assertIn("mt6639-6g:v0.4.1", source)
-        self.assertIn("mt6639-hotspot:v0.3.1", source)
-        self.assertIn("mt6639-bt:v0.2.0", source)
+        self.assertIn("mt6639-6g:v0.4.3", source)
+        self.assertIn("mt6639-hotspot:v0.3.2", source)
+        self.assertIn("mt6639-bt:v0.2.1", source)
         self.assertIn("EXPECTED_KSU_MANAGER_VERSION='v3.3.1'", source)
         self.assertIn("result FAIL kernelsu_su_compat", source)
         self.assertIn("result FAIL concurrency_gate_marker present", source)
@@ -97,7 +97,7 @@ result() { printf '%s' "$1"; }
                 (root / "enforce").write_text("1\n")
                 (root / "attr_current").write_text("u:r:ksu:s0\n")
                 (root / "boot_id").write_text("11111111-2222-3333-4444-555555555555\n")
-                for mod, ver in (("mt6639-6g", "v0.4.1"), ("mt6639-hotspot", "v0.3.1"), ("mt6639-bt", "v0.2.0")):
+                for mod, ver in (("mt6639-6g", "v0.4.3"), ("mt6639-hotspot", "v0.3.2"), ("mt6639-bt", "v0.2.1")):
                     mp = root / "modules" / mod
                     mp.mkdir(parents=True)
                     (mp / "module.prop").write_text(f"id={mod}\nversion={ver}\n")

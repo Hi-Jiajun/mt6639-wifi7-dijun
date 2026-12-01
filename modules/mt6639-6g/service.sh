@@ -22,6 +22,7 @@ log "service: boot=$(boot_id | cut -c1-8) ENABLE_6G=1"
 sh "$MODDIR/bin/softreboot-watch.sh" "$MODDIR" start >/dev/null 2>&1 ||
     log 'service: softreboot watchdog unavailable; manual refresh still required after a soft reboot'
 
+last_ready=
 attempt=0
 while [ "$attempt" -lt 6 ]; do
     attempt=$((attempt+1))
@@ -31,7 +32,8 @@ while [ "$attempt" -lt 6 ]; do
             *'"wifi":0,'*) log 'service: Wi-Fi is off; leave it off'; exit 0 ;;
         esac
     fi
+    last_ready=$(printf '%s' "${ready:-}" | tr '\r\n' '  ' | cut -c1-120)
     [ "$attempt" = 6 ] || sleep 5
 done
-log 'service: Wi-Fi service unavailable after bounded wait; no transaction started'
+log "service: Wi-Fi service unavailable after bounded wait; last=${last_ready:-empty}; no transaction started"
 exit 69
