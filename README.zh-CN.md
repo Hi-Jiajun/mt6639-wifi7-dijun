@@ -13,12 +13,12 @@
 
 | 目录 | 内容 |
 | :--- | :--- |
-| `tools/` | 只读巡检、DUP/OFDMA/打孔取证、F01-F10 矩阵运行器、自测日志收集器构建、发布审计；依赖 Python 3 标准库 |
-| `tests/` | 主机侧离线测试（484 项），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
-| `native/` | 原生夹具源码：恢复事务、netdev、mlo-gate、hostapd、TWT 桥 |
-| `modules/` | KernelSU / LSPosed 模块源码与可复现构建脚本 |
-| `docs/` | 精选研究记录 44 篇：能力台账、安装与测试指南、门禁分析、逐项验证与部署/构建说明 |
-| `release/` | 候选构件清单与校验值；构件本体在 [Releases](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) |
+| [`tools/`](tools/) | 只读巡检、DUP/OFDMA/打孔取证、F01-F10 矩阵运行器、自测日志收集器构建、发布审计；依赖 Python 3 标准库 |
+| [`tests/`](tests/) | 主机侧离线测试（`482` 项发现用例；在无 Android SDK/root/构件的标准 Linux 宿主于 `f23b1cd2` 实测 `423` 通过、`59` 按环境跳过、`0` 失败），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
+| [`native/`](native/) | 原生夹具源码：恢复事务、netdev、mlo-gate、hostapd、TWT 桥 |
+| [`modules/`](modules/) | KernelSU / LSPosed 模块源码与可复现构建脚本 |
+| [`docs/`](docs/README.md) | 精选研究记录 44 篇：能力台账、安装与测试指南、门禁分析、逐项验证与部署/构建说明 |
+| [`release/`](release/) | 候选构件清单与校验值；构件本体在 [Releases](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) |
 
 ---
 

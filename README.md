@@ -14,7 +14,7 @@
 | Directory | Contents |
 | :--- | :--- |
 | [`tools/`](tools/) | Read-only inspection, DUP/OFDMA/puncturing forensics, F01-F10 matrix runner, debug log collector builder, and release candidate auditor (Python 3 standard library only). |
-| [`tests/`](tests/) | Host-side offline tests (`484` cases), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
+| [`tests/`](tests/) | Host-side offline tests (`482` discovered cases; verified on non-root Linux host at `f23b1cd2`: `423` passed, `59` skipped when optional Android SDK/root/release fixtures are absent, `0` failed), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
 | [`native/`](native/) | Native fixture sources: recovery transactions, netdev, MLO gate, `hostapd`, and TWT bridge. |
 | [`modules/`](modules/) | KernelSU / LSPosed helper module sources and reproducible build scripts. |
 | [`docs/`](docs/README.md) | 44 curated research records (in Chinese): capability ledger, self-test guide, gate analyses, per-item verification logs, and build/deployment notes. |
