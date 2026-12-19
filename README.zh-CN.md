@@ -1,11 +1,11 @@
 [English](README.md) | **简体中文**
 
-# MT6639 / Xiaomi 15S Pro (`dijun`) & Xiaomi Pad 7S Pro / 7 Ultra Wi-Fi 与蓝牙能力研究
+# MT6639 / Xiaomi 15S Pro（`dijun`）与 Xiaomi Pad 7S Pro / 7 Ultra Wi-Fi 7 与蓝牙能力研究
 
-[![CI 状态](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=Release)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![开源许可证: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-23644C)](LICENSE) [![官方文档站](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)
+[![CI 状态](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=%E7%89%88%E6%9C%AC)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![开源许可证：GPL-3.0](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-23644C)](LICENSE) [![官方文档站](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-PaeoniaOS_%E4%B8%AD%E6%96%87%E9%97%A8%E6%88%B7-D62846)](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)
 
-> **官方文档专题**：[Xiaomi 15S Pro（`dijun`）与 XRING O1 设备专题 — PaeoniaOS 文档站](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)  
-> **研究范围与合规边界**：这是一个**实验研究档案**，不是"全功能解锁完成"的日用发行版。本仓库提供只读巡检与取证工具、主机侧离线测试、原生夹具以及 KernelSU/LSPosed 辅助模块源码，不含提权链、原厂驱动/固件或校准数据。完整边界见 [`DISCLAIMER.md`](DISCLAIMER.md)。
+> **官方文档专题**：[Xiaomi 15S Pro（`dijun`）与 XRING O1 设备专题（PaeoniaOS 文档站）](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)  
+> **研究范围与合规边界**：这是一个**实验研究档案**，不是“全功能解锁完成”的日用发行版。本仓库提供只读巡检与取证工具、主机侧离线测试、原生夹具以及 KernelSU/LSPosed 辅助模块源码，不含提权链、原厂驱动/固件或校准数据。完整边界见 [`DISCLAIMER.md`](DISCLAIMER.md)。
 
 ---
 
@@ -24,14 +24,14 @@
 
 ## 2. 项目边界、实测结论与构件档案
 
-它记录 MT6639 在 Xiaomi 15S Pro（`dijun`）及小米平板 7S Pro（`violin`）/ 7 Ultra（`jinghu`）上跨 HyperOS 3（Linux 6.6）与 HyperOS 4（Linux 6.18）的能力边界：哪些 6GHz / Wi-Fi 7 / EHT / 热点 / 蓝牙特性在特定固件版本和特定 AP 条件下真的跑通过，哪些只是属性声明，哪些被门禁或生命周期问题挡住。
+本仓库记录 MT6639 在 Xiaomi 15S Pro（`dijun`）及小米平板 7S Pro（`violin`）/ 7 Ultra（`jinghu`）上跨 HyperOS 3（Linux 6.6 回退基线）与 HyperOS 4（Linux 6.18）的能力边界：哪些 6GHz / Wi-Fi 7 / EHT / 热点 / 蓝牙特性在特定固件版本和特定 AP 条件下真的跑通过，哪些只是属性声明，哪些被门禁或生命周期问题挡住。
 
-历史上已在特定版本、独立 6GHz 网络中取得 6GHz / 320MHz EHT 双端关联和 ICMP 证据，并在 `jinghu`（HyperOS 3 / Enforcing）实测确认 6GHz 60 信道注册与界面角标显示；重复回包、吞吐、冷启动恢复机制与长期稳定性尚未全部验收。属性或 PHY 速率不代表真实业务通过。
+历史上已在特定版本、独立 6GHz 网络中取得 6GHz / 320MHz EHT 双端关联和 ICMP 证据，并在 `jinghu`（HyperOS 3 / Enforcing）实测确认 6GHz 60 个信道注册与界面角标显示；重复回包、吞吐、冷启动恢复机制与长期稳定性尚未全部验收。属性或 PHY 速率不代表真实业务通过。
 
 - `dijun-oneclick` 之类的外部 root / KernelSU 工具不是本项目的一部分；本项目只消费已经可用的 root 权限，不改提权链，不改 BL。
 - 不打包 root 利用链、原厂驱动/固件、NVRAM、校准数据、AP/手机凭据或第三方未经许可的 APK 与脚本。
 - 默认不注入固定虚假地区或无条件修改功率与校准。6GHz 模块默认采用 `auto` 自适应策略：若系统当前已在 6GHz 放行地区（如用户自行使用第三方国家码模块设为 `US`/`JP`/`TW` 等）则保留现状不覆盖，仅在 `CN`/`00` 基线时临时切换并在关闭时按原基线精确还原；亦可通过 `/data/adb/mt6639-6g/country.conf` 显式设为 `keep` 或指定两位国家码。
-- 二进制构件（模块 ZIP、APK、以及其中第三方构建的 `hostapd`）只在 GitHub Release 发布，不进仓库树；仓库只保留可复现源码与构建脚本。
+- 二进制构件（模块 ZIP、APK 以及其中第三方构建的 `hostapd`）只在 GitHub Release 发布，不进仓库树；仓库只保留可复现源码与构建脚本。
 
 ### 研究结论入口
 
@@ -50,18 +50,18 @@
 
 研究记录中的设备标识已统一替换，复现时请使用你自己的实验环境值：
 
-- 手机序列号 -> `<PHONE_SERIAL>`，个人目录 -> `<HOME>`；会话 UUID -> `<UUID>`。
+- 手机序列号 -> `<PHONE_SERIAL>`，个人目录 -> `<HOME>`，会话 UUID -> `<UUID>`。
 - MAC / BSSID -> `02:00:00:*` 文档地址（保留后两字节以便区分不同节点），IPv4 -> `198.51.100.0/24`、`203.0.113.0/24`（RFC 5737 文档用途网段）。
 - 实验 AP 的 SSID 统一改为 `LabNet-*` / `LabMLO`。
 - Java 包名 `com.hiliang.*` 是模块作者的代码命名空间，与位置信息无关。
 
 ### Release 构件
 
-`v0.3.1-pre`（预发布，多设备适配、国家码自定义与临时 Root 兼容加固候选，非稳定版）包含以下独立构件与一站式分发集合包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
+`v0.3.1-pre`（预发布，多设备适配、国家码自定义与临时 Root 兼容加固候选，非稳定版）包含以下独立构件与整合分发包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
 
 | 构件 | 说明 | SHA-256（同时见 `release/SHA256SUMS`） |
 | --- | --- | --- |
-| `mt6639-6g-v0.4.3.zip` | 6G 模块 `v0.4.3`（`26`） | `5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d` |
+| `mt6639-6g-v0.4.3.zip` | 6GHz 模块 `v0.4.3`（`26`） | `5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d` |
 | `mt6639-hotspot-v0.3.2.zip` | 热点模块 `v0.3.2`（`33`） | `e70f34624b76c0117cc1909225dc93ca2018c9d6f8aaf5deff3452a6d74534dc` |
 | `mt6639-bt-v0.2.1.zip` | 蓝牙模块 `v0.2.1`（`5`） | `fe1bafd390fa8120dcf4e457d391556df2331ba8b23b7f1a836a820528466517` |
 | `mt6639-ui-lsposed-0.3.0.apk` | UI 增强模块 `0.3.0`（`14`） | `3bd8da0594c07975ed637b4c5a4baca40187a3bf4e69b908f3cbad1aba4ae483` |
@@ -69,11 +69,11 @@
 | `mt6639-aware-service-0.1.3.apk` | Aware 服务 `0.1.3`（`4`） | `42a75c62aa4dc00f310611eac74ccc7addf2e6ece4782287cf3c66fe410e86e7` |
 | `mt6639-group-test-pack-20261202-v0.4.3.zip` | 自测整合包（先解压再逐个刷入内部模块与 APK） | `9c85abc6d2db225c8ecb7acdfbb5547aa7efa5089771fa98a50e0b1fc1d117c5` |
 
-这些是候选，不是"全功能可用"承诺：6G 模块在 Enforcing 生命周期、冷启动、长稳上仍有未完成项；热点模块默认关闭；Aware / 并发门禁只用于有界实验，不要在实验范围外启用。
+这些是候选，不是“全功能可用”承诺：6GHz 模块在 Enforcing 生命周期、冷启动、长稳上仍有未完成项；热点模块默认关闭；Aware / 并发门禁只用于有界实验，不要在实验范围外启用。
 
 ---
 
-## 3. 快速开始（30 秒离线验证）
+## 3. 快速开始（主机侧离线验证）
 
 ```sh
 # 主机侧离线测试（不需要真机）
@@ -83,7 +83,7 @@ python3 -m unittest discover -s tests -v
 python3 tools/summarize_icmp_pcap.py --self-test
 
 # 只读巡检：--out 必须是尚不存在的新目录，ADB 路径必须是绝对路径
-python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb   --serial YOUR_SERIAL --out /tmp/NEW_INSPECTION
+python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb --serial YOUR_SERIAL --out /tmp/NEW_INSPECTION
 ```
 
 测试会按环境自动 `skip`：缺少 `aapt2` / `javac` / Android SDK `android.jar`，或缺少本地已构建的模块构件时，对应用例会带原因跳过，不会伪装成通过。CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）会尽量补齐 Android 工具链后再跑一轮。
@@ -92,10 +92,10 @@ python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb   --serial YOUR_SERI
 
 ---
 
-## 4. 上下游与关联生态仓库
+## 4. 上下游与关联仓库
 
 - **PaeoniaOS BSP Wi-Fi 7 HAL 适配**：[`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp/tree/main/common/peripherals/wifi-hal-mt6639)（`common/peripherals/wifi-hal-mt6639/` OpenHarmony MT6639 6GHz / 320MHz 硬件适配层借鉴了本仓库监管表与固件门禁研究结论）。
-- **Linux 6.18 内核补丁（`mt6639-r2`）**：[`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2)（`GPL-2.0-only` Gen4m 并发/netns 通知链/洁净卸载可移植补丁）与 [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel)。
+- **Linux 6.18.32-4k / 6.18.67-4k LTS 内核补丁（`mt6639-r2`）**：[`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2)（`GPL-2.0-only` Gen4m MT6639 共存/netns 通知链/洁净卸载可移植补丁）与 [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel)。
 - **文档站与机型档案**：[`PaeoniaOS/docs`（Xiaomi 15S Pro / `dijun` 专题）](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun) 与 [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices)。
 
 ---

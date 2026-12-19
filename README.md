@@ -14,7 +14,7 @@
 | Directory | Contents |
 | :--- | :--- |
 | [`tools/`](tools/) | Read-only inspection, DUP/OFDMA/puncturing forensics, F01-F10 matrix runner, debug log collector builder, and release candidate auditor (Python 3 standard library only). |
-| [`tests/`](tests/) | Host-side offline tests (`482` discovered cases; verified on non-root Linux host at `f23b1cd2`: `423` passed, `59` skipped when optional Android SDK/root/release fixtures are absent, `0` failed), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
+| [`tests/`](tests/) | Host-side offline tests (`482` discovered cases; verified on a non-root Linux host at `f23b1cd2`: `423` passed, `59` skipped when optional Android SDK/root/release fixtures are absent, `0` failed), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
 | [`native/`](native/) | Native fixture sources: recovery transactions, netdev, MLO gate, `hostapd`, and TWT bridge. |
 | [`modules/`](modules/) | KernelSU / LSPosed helper module sources and reproducible build scripts. |
 | [`docs/`](docs/README.md) | 44 curated research records (in Chinese): capability ledger, self-test guide, gate analyses, per-item verification logs, and build/deployment notes. |
@@ -24,12 +24,12 @@
 
 ## 2. Experimental Boundaries & Evidence Status
 
-It documents MediaTek MT6639 Wi-Fi/Bluetooth capability limits on **Xiaomi 15S Pro (`dijun`)**, **Xiaomi Pad 7S Pro (`violin`)**, and **Xiaomi Pad 7 Ultra (`jinghu`)** across HyperOS 3 (Linux 6.6 fallback) and HyperOS 4 (Linux 6.18): what vendor firmware actually gates, which configurations reproduce on real hardware, and where limits remain.
+This repository documents MediaTek MT6639 Wi-Fi/Bluetooth capability limits on **Xiaomi 15S Pro (`dijun`)**, **Xiaomi Pad 7S Pro (`violin`)**, and **Xiaomi Pad 7 Ultra (`jinghu`)** across HyperOS 3 (Linux 6.6 fallback) and HyperOS 4 (Linux 6.18): what vendor firmware actually gates, which configurations reproduce on real hardware, and where limits remain.
 
-- Historically, 6GHz / 320MHz EHT dual-end association and ICMP evidence have been observed on specific firmware builds and isolated 6GHz test networks, and 6GHz channel-60 registration plus UI badge display have been verified on `jinghu` (HyperOS 3 / Enforcing). Duplicate-packet recovery, throughput targets, cold-boot recovery, and long-run stability are **not** yet fully signed off; readable properties or PHY rates do not equal end-to-end production readiness.
+- Historically, 6GHz / 320MHz EHT dual-end association and ICMP evidence have been observed on specific firmware builds and isolated 6GHz test networks, and 6GHz 60-channel registration plus UI badge display have been verified on `jinghu` (HyperOS 3 / Enforcing). Duplicate-packet (DUP) mitigation, throughput targets, cold-boot recovery, and long-run stability are **not** yet fully signed off; readable properties or PHY rates do not equal end-to-end production readiness.
 - External root / KernelSU tools (such as `dijun-oneclick`) are not part of this repository; this project only consumes already-available root privileges without altering escalation chains or Bootloader state.
 - Zero root exploit chains, vendor drivers/firmware, NVRAM, calibration data, AP/phone credentials, or unauthorized third-party APKs/scripts are packaged.
-- **Adaptive Country Code Policy**: No fixed fake region or unconditional TX power override is injected by default. The 6GHz module uses `auto` strategy: if the device is already in a 6GHz-enabled region (e.g., user-configured `US`/`JP`/`TW`), it leaves it untouched; it only switches temporarily from `CN`/`00` baselines and restores the exact original baseline when disabled, or honors explicit `keep` / 2-letter ISO overrides via `/data/adb/mt6639-6g/country.conf`.
+- **Adaptive Country Code Policy**: No fixed fake region or unconditional TX power override is injected by default. The 6GHz module uses the `auto` strategy: if the device is already in a 6GHz-enabled region (e.g., user-configured `US`/`JP`/`TW`), it leaves it untouched; it only switches temporarily from `CN`/`00` baselines and restores the exact original baseline when disabled, or honors explicit `keep` / 2-letter ISO overrides via `/data/adb/mt6639-6g/country.conf`.
 - **Binary Artifacts Policy**: Built artifacts (module ZIPs, APKs, and third-party BSD `hostapd` builds) are published strictly under [GitHub Releases](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases), never committed into Git history.
 
 ### Curated Research Entry Points (Chinese Originals in `docs/`)
@@ -50,7 +50,7 @@ Device identifiers in all research logs are replaced with synthetic placeholders
 
 ### Release Candidate Artifacts (`v0.3.1-pre`)
 
-`v0.3.1-pre` (pre-release candidate for multi-device support, custom country codes, and temporary-root working-dir hardening; **not** a stable release; incorporates [`@xiatian410` PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) OS4 compatibility table, dynamic status card, and `0700` work-dir support):
+`v0.3.1-pre` (pre-release candidate for multi-device support, custom country codes, and temporary-root working-dir hardening; **not** a stable release; incorporates the OS4 compatibility table, dynamic status card, and `0700` work-dir support from [`@xiatian410` PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1)):
 
 | Artifact | Description | SHA-256 (also in `release/SHA256SUMS`) |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ These are experimental candidates, not full-feature guarantees: the 6GHz module 
 
 ---
 
-## 3. Quick Start (30-Second Host Verification)
+## 3. Quick Start (Host Verification)
 
 ```sh
 # Host-side offline test suite (no physical device required)
@@ -76,17 +76,19 @@ python3 -m unittest discover -s tests -v
 python3 tools/summarize_icmp_pcap.py --self-test
 
 # Read-only device inspection (--out must be a new path; --adb must be absolute)
-python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb   --serial YOUR_SERIAL --out /tmp/NEW_INSPECTION
+python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb --serial YOUR_SERIAL --out /tmp/NEW_INSPECTION
 ```
 
-Tests automatically `skip` with explicit reasons when `aapt2`, `javac`, Android `android.jar`, or built release artifacts are absent rather than reporting false passes; [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs offline checks on every push and PR. `inspect_mt6639.py` performs no scanning, network switching, country-code mutation, or driver loading; exit code `0` means collection/parsing completed, not that 6GHz or recovery succeeded.
+Tests automatically `skip` with explicit reasons when `aapt2`, `javac`, Android SDK `android.jar`, or built release artifacts are absent rather than reporting false passes. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) provisions the Android toolchain where available before running tests.
+
+`inspect_mt6639.py` performs no scanning, network switching, country-code mutation, or driver mounting/loading. Each call enforces a timeout and preserves exact status on failure or empty output. Raw outputs may contain network identities, so summaries retain derived fields only. Exit code `0` means collection and parsing completed, not that all probes passed, 6GHz is usable, or recovery succeeded.
 
 ---
 
-## 4. Upstream & Ecosystem Integration
+## 4. Upstream & Related Repositories
 
 - **PaeoniaOS BSP Wi-Fi 7 HAL Companion**: [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp/tree/main/common/peripherals/wifi-hal-mt6639) (`common/peripherals/wifi-hal-mt6639/` OpenHarmony MT6639 6GHz / 320MHz HAL adaptation informed by these regulatory and firmware gate findings).
-- **Linux 6.18 Kernel Patches (`mt6639-r2`)**: [`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2) (portable `GPL-2.0-only` Gen4m MT6639 coex, netns notifier, and clean-unload patches) and [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel).
+- **Linux 6.18.32-4k / 6.18.67-4k LTS Kernel Patches (`mt6639-r2`)**: [`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2) (portable `GPL-2.0-only` Gen4m MT6639 coex, netns notifier, and clean-unload patches) and [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel).
 - **Documentation & Device Profile**: [`PaeoniaOS/docs` (`Xiaomi 15S Pro / dijun`)](https://paeoniaos.github.io/docs/devices/xiaomi-dijun) and [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices).
 
 ---
@@ -94,4 +96,4 @@ Tests automatically `skip` with explicit reasons when `aapt2`, `javac`, Android 
 ## 5. License & Compliance
 
 - **License**: Original source code and documentation in this repository are licensed under **GPL-3.0** (full text in [`LICENSE`](LICENSE)). Third-party components in Release bundles (such as BSD-licensed `hostapd`) retain their original licenses; review all component terms before redistribution. Trademarks, firmware, and vendor drivers belong to their respective owners.
-- **Compliance & Contributing**: See [`DISCLAIMER.md`](DISCLAIMER.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md). Before submitting PRs, verify zero real device identifiers, credentials, vendor firmware, or unauthorized third-party binaries.
+- **Compliance & Contributing**: See [`DISCLAIMER.md`](DISCLAIMER.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) (in Chinese). Before submitting PRs, verify zero real device identifiers, credentials, vendor firmware, or unauthorized third-party binaries.
