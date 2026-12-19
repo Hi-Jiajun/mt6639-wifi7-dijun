@@ -2,9 +2,9 @@
 
 # MT6639 / Xiaomi 15S Pro (`dijun`) & Xiaomi Pad 7S Pro / 7 Ultra Wi-Fi 7 & Bluetooth Research Archive
 
-[![CI](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=Release)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2563eb)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-UniOHOS_Portal-0A59F7)](https://uniohos.github.io/docs/devices/xiaomi-dijun)
+[![CI](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=Release)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-23644C)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.github.io/docs/devices/xiaomi-dijun)
 
-> **Official Documentation**: [Xiaomi 15S Pro (`dijun`) & XRING O1 Portal — UniOHOS Docs](https://uniohos.github.io/docs/devices/xiaomi-dijun)  
+> **Official Documentation**: [Xiaomi 15S Pro (`dijun`) & XRING O1 Portal — PaeoniaOS Docs](https://paeoniaos.github.io/docs/devices/xiaomi-dijun)  
 > **Research Scope & Compliance**: This is an **experimental research archive**, not an "all-features-unlocked" daily-driver distribution. It ships read-only inspection and evidence tooling, host-side offline tests, native fixtures, and the source of KernelSU/LSPosed helper modules. It deliberately excludes exploit chains, vendor firmware, and calibration blobs. See [`DISCLAIMER.md`](DISCLAIMER.md) for the full compliance boundary.
 
 ---
@@ -85,9 +85,9 @@ Tests automatically `skip` with explicit reasons when `aapt2`, `javac`, Android 
 
 ## 4. Upstream & Ecosystem Integration
 
-- **UniOHOS BSP Wi-Fi 7 HAL Companion**: [`UniOHOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/UniOHOS-Devices/xiaomi-xring-o1-bsp/tree/main/common/peripherals/wifi-hal-mt6639) (`common/peripherals/wifi-hal-mt6639/` OpenHarmony MT6639 6GHz / 320MHz HAL adaptation informed by these regulatory and firmware gate findings).
-- **Linux 6.18 Kernel Patches (`mt6639-r2`)**: [`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2) (portable `GPL-2.0-only` Gen4m MT6639 coex, netns notifier, and clean-unload patches) and [`UniOHOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/UniOHOS-Devices/xiaomi-xring-o1-kernel).
-- **Documentation & Device Profile**: [`UniOHOS/docs` (`Xiaomi 15S Pro / dijun`)](https://uniohos.github.io/docs/devices/xiaomi-dijun) and [`UniOHOS/devices`](https://github.com/UniOHOS/devices).
+- **PaeoniaOS BSP Wi-Fi 7 HAL Companion**: [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp/tree/main/common/peripherals/wifi-hal-mt6639) (`common/peripherals/wifi-hal-mt6639/` OpenHarmony MT6639 6GHz / 320MHz HAL adaptation informed by these regulatory and firmware gate findings).
+- **Linux 6.18 Kernel Patches (`mt6639-r2`)**: [`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2) (portable `GPL-2.0-only` Gen4m MT6639 coex, netns notifier, and clean-unload patches) and [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel).
+- **Documentation & Device Profile**: [`PaeoniaOS/docs` (`Xiaomi 15S Pro / dijun`)](https://paeoniaos.github.io/docs/devices/xiaomi-dijun) and [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices).
 
 ---
 
