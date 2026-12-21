@@ -1,0 +1,16 @@
+OpenSSL Embedded Armv8 GCM Module Attribution
+================================================
+
+OpenSSL 3.x as a whole is licensed under the Apache License, Version 2.0
+(see `Apache-2.0.txt` in this directory).
+
+The statically linked `hostapd` binary includes OpenSSL's Armv8 GHASH/GCM
+assembly module bearing the following embedded attribution string:
+
+  AES GCM module for ARMv8, SPDX BSD-3-Clause by <xiaokang.qian@arm.com>
+
+Upstream source:
+- https://github.com/openssl/openssl
+
+All copyright notices, license conditions, and warranty disclaimers under
+Apache-2.0 and BSD-3-Clause apply to their respective portions of OpenSSL.

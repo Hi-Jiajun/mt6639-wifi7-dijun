@@ -12,8 +12,10 @@ PARENT=$(CDPATH= cd -- "$PARENT" && pwd)
 OUT=$PARENT/$(basename -- "$OUT")
 mkdir "$OUT"
 "$ZIG" cc -target aarch64-linux-musl -O2 -static -s \
+    -ffile-prefix-map="$ROOT=repo" -fdebug-prefix-map="$ROOT=repo" -fmacro-prefix-map="$ROOT=repo" \
     "$ROOT/native/netdev/delete_ifindex.c" -o "$OUT/delete_ifindex"
 chmod 0755 "$OUT/delete_ifindex"
+python3 "$ROOT/tools/verify_binary_hygiene.py" --scan-elf "$OUT/delete_ifindex"
 details=$(file "$OUT/delete_ifindex")
 case "$details" in *'ARM aarch64'*'statically linked'*) ;; *)
     echo "REJECT unexpected_helper_format: $details" >&2

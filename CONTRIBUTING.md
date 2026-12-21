@@ -29,6 +29,7 @@
 ## 提交与评审
 
 - 一个提交一件事，提交信息用 `type(scope): summary`（例如 `fix(tools): accept decimal iw freq`）。
+- 所有非合并提交必须包含 DCO 签名行（`git commit -s` 自动生成 `Signed-off-by: Name <email>`），CI 工作流 `.github/workflows/dco.yml` 会强制校验；补签历史未合入提交请使用 `git rebase --signoff <base>`。
 - 涉及模块安装、恢复流程或监管相关行为的改动，必须附上对应的验证记录或说明为何暂无验证。
 - 发现敏感信息泄露风险时，请通过仓库维护者的 GitHub 联系方式私下报告，不要在 issue 里贴出真实标识。
 

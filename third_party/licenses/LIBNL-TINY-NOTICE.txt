@@ -1,0 +1,23 @@
+OpenWrt libnl-tiny Notice (LGPL-2.1-only)
+==========================================
+
+The standalone `hostapd` binary statically links OpenWrt's `libnl-tiny`
+(`nl-tiny-static`), a lightweight drop-in subset of `libnl`.
+
+Upstream repositories:
+- https://git.openwrt.org/project/libnl-tiny.git
+- https://github.com/openwrt/libnl-tiny
+
+Known upstream copyright notice (from `nl.c` and related core files):
+  Copyright (c) 2003-2008 Thomas Graf <tgraf@suug.ch>
+  Additional contributions by OpenWrt contributors.
+
+License:
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU Lesser General Public
+  License as published by the Free Software Foundation version 2.1
+  of the License.
+
+See `LGPL-2.1-only.txt` in this directory for the complete license text, and
+`WRITTEN-OFFER-AND-RELINK.md` for source correspondence and static relinking
+instructions under LGPL-2.1 Section 4d and Section 6.

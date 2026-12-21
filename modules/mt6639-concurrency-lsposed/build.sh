@@ -28,9 +28,16 @@ javac -encoding UTF-8 -source 8 -target 8 -nowarn \
 jar cf "$OUT/classes.jar" -C "$OUT/classes" .
 d8 --min-api 31 --lib "$ANDROID_JAR" --output "$OUT" "$OUT/classes.jar"
 
+REPO_ROOT=$(CDPATH= cd -- "$ROOT/../.." && pwd)
+ASSETS_MERGED=$(mktemp -d "$OUT/.assets-merged.XXXXXX")
+trap 'chmod -R u+w "$ASSETS_MERGED" 2>/dev/null; rm -r "$ASSETS_MERGED"' EXIT HUP INT TERM
+cp -R "$ROOT/assets"/. "$ASSETS_MERGED/"
+sh "$REPO_ROOT/tools/copy_license_bundle.sh" "$ASSETS_MERGED"
+sh "$REPO_ROOT/tools/copy_license_bundle.sh" "$OUT"
+
 aapt2 link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
     --manifest "$ROOT/AndroidManifest.xml" \
-    --min-sdk-version 31 --target-sdk-version 37 -A "$ROOT/assets"
+    --min-sdk-version 31 --target-sdk-version 37 -A "$ASSETS_MERGED"
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT" && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"

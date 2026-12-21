@@ -22,6 +22,8 @@ mkdir "$TMP/module"
 cp -R "$SOURCE"/. "$TMP/module/"
 cp "$NATIVE" "$TMP/module/bin/mount-txn"
 cp "$SOURCE/module.prop" "$TMP/module/module.prop.template"
+cp "$ROOT/LICENSE" "$TMP/module/LICENSE"
+chmod 0644 "$TMP/module/LICENSE"
 
 chmod 0755 "$TMP/module/customize.sh" "$TMP/module/action.sh" "$TMP/module/service.sh" \
     "$TMP/module/uninstall.sh" "$TMP/module/bin/apply.sh" \
@@ -40,6 +42,7 @@ if find "$TMP/module" -type l | grep -q .; then
     echo 'REJECT symlink_in_module' >&2
     exit 69
 fi
+python3 "$ROOT/tools/verify_binary_hygiene.py" --scan-elf "$TMP/module/bin/mount-txn"
 if grep -R -n -E 'BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|(gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{24,}' \
     "$TMP/module" >/dev/null 2>&1; then
     echo 'REJECT credential_pattern_in_module' >&2

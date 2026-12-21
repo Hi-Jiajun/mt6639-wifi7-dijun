@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import shutil
 import stat
+import subprocess
 import zipfile
 
 
@@ -430,7 +431,13 @@ def build_collector_zip(out_zip: Path) -> str:
     return sha256_file(out_zip)
 
 
-def build_group_pack(manifest_path: Path, pack_dir: Path, repo: Path, guide_path: Path) -> dict:
+def build_group_pack(
+    manifest_path: Path,
+    pack_dir: Path,
+    repo: Path,
+    guide_path: Path,
+    source_manifest: Path | None = None,
+) -> dict:
     if pack_dir.exists():
         shutil.rmtree(pack_dir)
     pack_dir.mkdir(parents=True, mode=0o755)
@@ -471,6 +478,19 @@ def build_group_pack(manifest_path: Path, pack_dir: Path, repo: Path, guide_path
         guide_dst.chmod(0o644)
         guide_copied = True
 
+    cmd = ["sh", str(REPO_ROOT / "tools/copy_license_bundle.sh"), str(pack_dir)]
+    if source_manifest is not None:
+        cmd.append(str(source_manifest))
+    subprocess.run(cmd, check=True)
+    compliance_files: list[str] = []
+    for rel in sorted(
+        [Path("LICENSE"), Path("xposed-api/NOTICE.md")]
+        + [p.relative_to(pack_dir) for p in (pack_dir / "THIRD_PARTY_LICENSES").rglob("*") if p.is_file()]
+    ):
+        rel_posix = rel.as_posix()
+        compliance_files.append(rel_posix)
+        sums_lines.append(f"{sha256_file(pack_dir / rel)}  {rel_posix}")
+
     (pack_dir / "SHA256SUMS").write_text("\n".join(sums_lines) + "\n", encoding="ascii", newline="\n")
     (pack_dir / "SHA256SUMS").chmod(0o644)
     return {
@@ -478,6 +498,7 @@ def build_group_pack(manifest_path: Path, pack_dir: Path, repo: Path, guide_path
         "pack_dir": str(pack_dir),
         "guide_included": guide_copied,
         "packages": packaged,
+        "compliance_files": compliance_files,
     }
 
 
@@ -487,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pack-dir", default=str(REPO_ROOT / "outputs/mt6639-group-test-pack"))
     parser.add_argument("--repo", default=str(REPO_ROOT))
     parser.add_argument("--guide", default=str(DEFAULT_GUIDE))
+    parser.add_argument("--source-manifest", default=None)
     parser.add_argument("--zip-only", default=None)
     args = parser.parse_args(argv)
     if args.zip_only is not None:
@@ -498,11 +520,13 @@ def main(argv: list[str] | None = None) -> int:
             "sha256": sha,
         }, ensure_ascii=False, indent=2))
         return 0
+    src_manifest = Path(args.source_manifest).resolve() if args.source_manifest else None
     summary = build_group_pack(
         Path(args.manifest).resolve(),
         Path(args.pack_dir).resolve(),
         Path(args.repo).resolve(),
         Path(args.guide).resolve(),
+        source_manifest=src_manifest,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

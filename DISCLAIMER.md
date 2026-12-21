@@ -28,7 +28,7 @@
 ## 4. 第三方权利
 
 - 商标、固件、驱动与系统组件归各自权利人；本仓库不主张任何权利。
-- Release 构件中的第三方组件（例如 BSD 许可的 `hostapd`）保持其原有许可，不因本仓库的 GPL-3.0 而改变。
+- Release 构件中的第三方组件保持各自原有许可，不因本仓库的 GPL-3.0 而改变，具体包括 `hostapd` / `hostapd_cli`（`BSD-3-Clause`）、`libnl-tiny`（`LGPL-2.1-only`，静态链接并提供可重链接对象包与书面源码要约）、`OpenSSL`（`Apache-2.0`，含 Armv8 GCM `BSD-3-Clause` 模块）、`musl`（`MIT`）、`libgcc`（`GPL-3.0-or-later WITH GCC-exception-3.1`）以及编译期 `XposedBridge` API 桩（`Apache-2.0`）。完整许可证原文与声明见 `third_party/licenses/` 与 `modules/mt6639-ui-lsposed/build-support/xposed-api/NOTICE.md`。
 - 本仓库不含未经授权分发的第三方 APK、脚本或私有源码。
 
 ## 5. 研究诚信

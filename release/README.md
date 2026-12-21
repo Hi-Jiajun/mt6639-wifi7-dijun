@@ -54,4 +54,4 @@ sha256sum -c SHA256SUMS
 
 ## 许可
 
-构件中的第三方组件（例如 BSD 许可的 `hostapd`）保持各自许可，不因本仓库的 GPL-3.0 而改变。详见仓库根目录 [DISCLAIMER.md](../DISCLAIMER.md)。
+构件中的第三方组件保持各自许可，不因本仓库的 GPL-3.0 而改变；完整许可证原文、版权声明、`libnl-tiny` LGPL-2.1 书面源码要约与 `relink-objects.tar.gz` 说明见仓库根目录 [DISCLAIMER.md](../DISCLAIMER.md)、[third_party/licenses/](../third_party/licenses/) 与 [xposed-api/NOTICE.md](../modules/mt6639-ui-lsposed/build-support/xposed-api/NOTICE.md)。
