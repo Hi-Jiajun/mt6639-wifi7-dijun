@@ -16,6 +16,8 @@ TMP=$(mktemp -d "$PARENT/.mt6639-bt.XXXXXX")
 trap 'chmod -R u+w "$TMP" 2>/dev/null; rm -r "$TMP"' EXIT HUP INT TERM
 mkdir "$TMP/module"
 cp -R "$SOURCE"/. "$TMP/module/"
+cp "$ROOT/LICENSE" "$TMP/module/LICENSE"
+chmod 0644 "$TMP/module/LICENSE"
 
 chmod 0755 "$TMP/module/customize.sh" "$TMP/module/action.sh" "$TMP/module/service.sh" \
     "$TMP/module/uninstall.sh" "$TMP/module/bin/control.sh"

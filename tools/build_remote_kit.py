@@ -15,6 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 
@@ -307,7 +308,12 @@ KIT_README = """# MT6639 平板远程实测便携套件（免 Python）
 """
 
 
-def build_kit(manifest_path: Path, out_dir: Path, repo: Path) -> dict:
+def build_kit(
+    manifest_path: Path,
+    out_dir: Path,
+    repo: Path,
+    source_manifest: Path | None = None,
+) -> dict:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, mode=0o755)
@@ -336,6 +342,19 @@ def build_kit(manifest_path: Path, out_dir: Path, repo: Path) -> dict:
     dev_dst.chmod(0o755)
     dev_sha = sha256_file(dev_dst)
     sums_lines.append(f"{dev_sha}  device_tablet_session.sh")
+
+    cmd = ["sh", str(REPO_ROOT / "tools/copy_license_bundle.sh"), str(out_dir)]
+    if source_manifest is not None:
+        cmd.append(str(source_manifest))
+    subprocess.run(cmd, check=True)
+    compliance_files: list[str] = []
+    for rel in sorted(
+        [Path("LICENSE"), Path("xposed-api/NOTICE.md")]
+        + [p.relative_to(out_dir) for p in (out_dir / "THIRD_PARTY_LICENSES").rglob("*") if p.is_file()]
+    ):
+        rel_posix = rel.as_posix()
+        compliance_files.append(rel_posix)
+        sums_lines.append(f"{sha256_file(out_dir / rel)}  {rel_posix}")
 
     (out_dir / "SHA256SUMS").write_text("\n".join(sums_lines) + "\n", encoding="ascii", newline="\n")
     (out_dir / "SHA256SUMS").chmod(0o644)
@@ -366,6 +385,7 @@ def build_kit(manifest_path: Path, out_dir: Path, repo: Path) -> dict:
         "out_dir": str(out_dir),
         "artifacts": copied,
         "device_helper_sha256": dev_sha,
+        "compliance_files": compliance_files,
     }
 
 
@@ -374,8 +394,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     parser.add_argument("--out", default=str(REPO_ROOT / "outputs/mt6639-tablet-remote-kit"))
     parser.add_argument("--repo", default=str(REPO_ROOT))
+    parser.add_argument("--source-manifest", default=None)
     args = parser.parse_args(argv)
-    summary = build_kit(Path(args.manifest).resolve(), Path(args.out).resolve(), Path(args.repo).resolve())
+    src_manifest = Path(args.source_manifest).resolve() if args.source_manifest else None
+    summary = build_kit(
+        Path(args.manifest).resolve(),
+        Path(args.out).resolve(),
+        Path(args.repo).resolve(),
+        source_manifest=src_manifest,
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 

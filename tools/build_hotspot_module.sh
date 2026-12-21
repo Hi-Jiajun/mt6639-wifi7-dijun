@@ -58,6 +58,21 @@ chmod 0755 "$TMP/module/customize.sh" "$TMP/module/action.sh" "$TMP/module/servi
 chmod 0755 "$TMP/module/bin/delete_ifindex"
 chmod 0644 "$TMP/module/compatibility.conf" "$TMP/module/bin/native-tether.dex" "$TMP/module/bin/softap-profile.dex"
 
+SOURCE_MANIFEST=""
+if [ -f "$HOSTDIR/../SOURCE-MANIFEST.txt" ] && [ ! -L "$HOSTDIR/../SOURCE-MANIFEST.txt" ]; then
+    SOURCE_MANIFEST="$HOSTDIR/../SOURCE-MANIFEST.txt"
+fi
+if [ -n "$SOURCE_MANIFEST" ]; then
+    sh "$ROOT/tools/copy_license_bundle.sh" "$TMP/module" "$SOURCE_MANIFEST"
+else
+    sh "$ROOT/tools/copy_license_bundle.sh" "$TMP/module"
+fi
+
+python3 "$ROOT/tools/verify_binary_hygiene.py" \
+    --scan-elf "$TMP/module/bin/hostapd" \
+    --scan-elf "$TMP/module/bin/hostapd_cli" \
+    --scan-elf "$TMP/module/bin/delete_ifindex"
+
 if find "$TMP/module" -type l | grep -q .; then
     echo 'REJECT symlink_in_module' >&2
     exit 69
@@ -70,7 +85,7 @@ fi
 
 (
     cd "$TMP/module"
-    find compatibility.conf bin -type f -print | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+    find compatibility.conf bin LICENSE THIRD_PARTY_LICENSES xposed-api -type f -print | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
 )
 {
     echo "source_commit=$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
