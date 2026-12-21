@@ -2,9 +2,9 @@
 
 # MT6639 / Xiaomi 15S Pro（`dijun`）与 Xiaomi Pad 7S Pro / 7 Ultra Wi-Fi 7 与蓝牙能力研究
 
-[![CI 状态](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=%E7%89%88%E6%9C%AC)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![开源许可证：GPL-3.0](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-23644C)](LICENSE) [![官方文档站](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-PaeoniaOS_%E4%B8%AD%E6%96%87%E9%97%A8%E6%88%B7-D62846)](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)
+[![CI 状态](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml/badge.svg)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/Hi-Jiajun/mt6639-wifi7-dijun?include_prereleases&label=%E7%89%88%E6%9C%AC)](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/releases) [![开源许可证：GPL-3.0](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-23644C)](LICENSE) [![官方文档站](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-PaeoniaOS_%E4%B8%AD%E6%96%87%E9%97%A8%E6%88%B7-D62846)](https://paeoniaos.com/zh/devices/xiaomi-dijun)
 
-> **官方文档专题**：[Xiaomi 15S Pro（`dijun`）与 XRING O1 设备专题（PaeoniaOS 文档站）](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun)  
+> **官方文档专题**：[Xiaomi 15S Pro（`dijun`）与 XRING O1 设备专题（PaeoniaOS 文档站）](https://paeoniaos.com/zh/devices/xiaomi-dijun)  
 > **研究范围与合规边界**：这是一个**实验研究档案**，不是“全功能解锁完成”的日用发行版。本仓库提供只读巡检与取证工具、主机侧离线测试、原生夹具以及 KernelSU/LSPosed 辅助模块源码，不含提权链、原厂驱动/固件或校准数据。完整边界见 [`DISCLAIMER.md`](DISCLAIMER.md)。
 
 ---
@@ -96,7 +96,7 @@ python3 tools/inspect_mt6639.py --adb /absolute/path/to/adb --serial YOUR_SERIAL
 
 - **PaeoniaOS BSP Wi-Fi 7 HAL 适配**：[`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp/tree/main/common/peripherals/wifi-hal-mt6639)（`common/peripherals/wifi-hal-mt6639/` OpenHarmony MT6639 6GHz / 320MHz 硬件适配层借鉴了本仓库监管表与固件门禁研究结论）。
 - **Linux 6.18.32-4k / 6.18.67-4k LTS 内核补丁（`mt6639-r2`）**：[`Hi-Jiajun/xiaomi-xring-o1-kernel-modules`](https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules/tree/main/kernel-patches/mt6639-r2)（`GPL-2.0-only` Gen4m MT6639 共存/netns 通知链/洁净卸载可移植补丁）与 [`PaeoniaOS-Devices/xiaomi-xring-o1-kernel`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel)。
-- **文档站与机型档案**：[`PaeoniaOS/docs`（Xiaomi 15S Pro / `dijun` 专题）](https://paeoniaos.github.io/docs/zh/devices/xiaomi-dijun) 与 [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices)。
+- **文档站与机型档案**：[`PaeoniaOS/docs`（Xiaomi 15S Pro / `dijun` 专题）](https://paeoniaos.com/zh/devices/xiaomi-dijun) 与 [`PaeoniaOS/devices`](https://github.com/PaeoniaOS/devices)。
 
 ---
 
