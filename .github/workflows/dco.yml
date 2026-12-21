@@ -32,9 +32,12 @@ jobs:
         run: |
           set -eu
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            python3 tools/check_dco.py --base "$PR_BASE" --head "$PR_HEAD"
+            python3 tools/check_dco.py --event pull_request --base="$PR_BASE" --head="$PR_HEAD"
           elif [ "$EVENT_NAME" = "push" ]; then
-            python3 tools/check_dco.py --base "$PUSH_BEFORE" --head "$PUSH_AFTER"
+            python3 tools/check_dco.py --event push --base="$PUSH_BEFORE" --head="$PUSH_AFTER"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            python3 tools/check_dco.py --event workflow_dispatch --head="$PUSH_AFTER"
           else
-            python3 tools/check_dco.py --head "$PUSH_AFTER"
+            echo "DCO_CHECK_ERROR: unsupported event: $EVENT_NAME" >&2
+            exit 2
           fi
