@@ -1,6 +1,6 @@
 # MT6639 Native EHT Hotspot
 
-这是显式操作型实验模块，默认关闭。KernelSU 的“操作”按钮在空闲时启动独立 EHT 热点，在已有会话时执行 checked stop。模块支持 Xiaomi 15S Pro（`dijun` HyperOS 4）、Xiaomi Pad 7S Pro（`violin` HyperOS 3/4）与 Xiaomi Pad 7 Ultra（`jinghu` HyperOS 3/4），按 `compatibility.conf` 校验原厂 WLAN 驱动与 `framework-tethering.jar` 哈希，并支持无蜂窝平板纯本地局域网直连（`start-local` / `LocalHotspotState`）、`status-v4` 15 秒空闲快照刷新及跨重启过期会话核验归档（`reconcile`）。当前候选为 `v0.3.2`（`code 33`）与配套 UI 候选 `0.3.0`（`code 14`），未完成全部长稳验收，不是稳定日用档。最新版本、固定哈希及安装说明见[群友自测指南](../../docs/群友自测安装与使用指南-dijun-violin-jinghu.md)与[交付手册](../../docs/交付-MT6639候选安装与回滚-20261026.md)。已冻结的历史 ZIP 字节保持不变，本文后续说明不代表包内历史 README 已更新。
+这是显式操作型实验模块，默认关闭。KernelSU 的“操作”按钮在空闲时启动独立 EHT 热点，在已有会话时执行 checked stop。模块支持 Xiaomi 15S Pro（`dijun` HyperOS 4）、Xiaomi Pad 7S Pro（`violin` HyperOS 3/4）与 Xiaomi Pad 7 Ultra（`jinghu` HyperOS 3/4），按 `compatibility.conf` 校验原厂 WLAN 驱动与 `framework-tethering.jar` 哈希，并支持无蜂窝平板纯本地局域网直连（`start-local` / `LocalHotspotState`）、`status-v4` 15 秒空闲快照刷新及跨重启过期会话核验归档（`reconcile`）。当前候选为 `v0.3.3`（`code 34`，补录 `jinghu` `OS4.0.6.0.XOXCNXM` 驱动哈希变体）与配套 UI 候选 `0.3.0`（`code 14`），未完成全部长稳验收，不是稳定日用档。最新版本、固定哈希及安装说明见[群友自测指南](../../docs/群友自测安装与使用指南-dijun-violin-jinghu.md)与[交付手册](../../docs/交付-MT6639候选安装与回滚-20261026.md)。已冻结的历史 ZIP 字节保持不变，本文后续说明不代表包内历史 README 已更新。
 
 ## 安装前
 

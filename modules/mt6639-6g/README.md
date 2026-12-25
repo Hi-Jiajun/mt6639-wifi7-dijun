@@ -1,6 +1,8 @@
-# MT6639 6GHz v0.4.3
+# MT6639 6GHz v0.4.4
 
 本模块支持小米 15S Pro（`dijun` HyperOS 4）、小米平板 7S Pro（`violin` HyperOS 3/4）与小米平板 7 Ultra（`jinghu` HyperOS 3/4）：在 Linux `6.18.*`（HyperOS 4）使用原生 AArch64 PIE 事务执行器 `mount-txn`，在缺少 `STATX_MNT_ID_UNIQUE` 的 Linux `6.6.*`（HyperOS 3）自动回退受检事务执行器 `legacy-66-txn.sh`。
+
+v0.4.4 在 v0.4.3 基础上补录 `jinghu` `OS4.0.6.0.XOXCNXM` 官方驱动变体 `d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab`（与参考样本 16 项配置/能力/探测/监管函数指令与规范化重定位 100% 一致，保留 `OS4.0.5.0` 原哈希 `c4ed7552...`）。
 
 v0.4.3 在合并社区贡献者 `@xiatian410` PR #1（OS4 组件兼容表、私有工作目录权限收敛与动态状态卡）的基础上，进一步补齐：
 - **国家码自适应与持久化选项**：默认 `auto` 策略在设备已处于 6GHz 放行地区（如 `US`/`JP`/`TW`/`GB` 等）时保留当前国家码不覆盖，仅在 `CN`/`00` 基线临时切至 `US` 并在恢复时按原基线精确还原；支持 `/data/adb/mt6639-6g/country.conf` 持久化配置 `auto`、`keep` 或任意非 `CN` 的两位大写国家码，并在 KernelSU 动态状态卡实时回显 `国家码：<策略>`。

@@ -31,8 +31,8 @@ FREQ=2437
 
 [ -s "$KEYF" ] && [ ! -L "$KEYF" ] && [ "$(stat -c %u "$KEYF")" = 0 ] &&
     [ "$(stat -c %a "$KEYF")" = 600 ] || exit 66
-for pair in "$HOSTAPD:15023e3bfe6b08415ebcc92479c0cd4fb14adb57b9010266af73bcc1bdc7bc2b" \
-    "$CLI:2da7d467b7b2628c4da40fb5ccc101b17f8b279bd9c038c32e4ae6e5b2924a42"; do
+for pair in "$HOSTAPD:80c41469c9d6086aeeb89aa48e0ccec70092ceb8cef156357b2a8c1a8a1836d5" \
+    "$CLI:2284fbcf0f8313dfb24d485723af6c8b9ab5d41d2a2c9e8079f1041acdee1c28"; do
     file=${pair%%:*}
     want=${pair##*:}
     got=$(sha256sum "$file" 2>/dev/null) || exit 69

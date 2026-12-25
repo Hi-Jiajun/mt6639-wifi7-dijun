@@ -1,6 +1,6 @@
 id=mt6639-hotspot
 name=MT6639 Native EHT Hotspot
-version=v0.3.2
-versionCode=33
+version=v0.3.3
+versionCode=34
 author=mt6639-dijun
-description=v0.3.2 closes action.lock fd across detached runner launch and strips CRLF in Wi-Fi status checks. Built on v0.3.1 (dijun/violin/jinghu HyperOS 3 & 4, LocalHotspotState for Wi-Fi-only tablets, status-v4, cross-boot reconcile).
+description=v0.3.3 adds jinghu OS4.0.6.0.XOXCNXM reviewed WLAN driver hash. Built on v0.3.2 (dijun/violin/jinghu HyperOS 3 & 4, LocalHotspotState for Wi-Fi-only tablets, status-v4, cross-boot reconcile, action.lock fd isolation).

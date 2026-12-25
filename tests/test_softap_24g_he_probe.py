@@ -29,9 +29,9 @@ class SoftAp24gHeProbeTests(unittest.TestCase):
                 self.assertIn(marker, self.source)
 
     def test_pins_the_module_hostapd_binaries(self):
-        self.assertIn("15023e3bfe6b08415ebcc92479c0cd4fb14adb57b9010266af73bcc1bdc7bc2b",
+        self.assertIn("80c41469c9d6086aeeb89aa48e0ccec70092ceb8cef156357b2a8c1a8a1836d5",
                       self.source)
-        self.assertIn("2da7d467b7b2628c4da40fb5ccc101b17f8b279bd9c038c32e4ae6e5b2924a42",
+        self.assertIn("2284fbcf0f8313dfb24d485723af6c8b9ab5d41d2a2c9e8079f1041acdee1c28",
                       self.source)
 
     def test_config_carries_an_explicit_cipher(self):

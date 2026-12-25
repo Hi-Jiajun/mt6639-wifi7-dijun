@@ -14,7 +14,7 @@
 | Directory | Contents |
 | :--- | :--- |
 | [`tools/`](tools/) | Read-only inspection, DUP/OFDMA/puncturing forensics, F01-F10 matrix runner, debug log collector builder, and release candidate auditor (Python 3 standard library only). |
-| [`tests/`](tests/) | Host-side offline tests (`482` discovered cases; verified on a non-root Linux host at `f23b1cd2`: `423` passed, `59` skipped when optional Android SDK/root/release fixtures are absent, `0` failed), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
+| [`tests/`](tests/) | Host-side offline tests (`509` discovered cases; verified on a non-root Linux host at `v0.3.2-pre`: `449` passed, `60` skipped when optional Android SDK/root/release fixtures are absent, `0` failed), including C fixtures, Java LSPosed fixtures, and shell contract tests. |
 | [`native/`](native/) | Native fixture sources: recovery transactions, netdev, MLO gate, `hostapd`, and TWT bridge. |
 | [`modules/`](modules/) | KernelSU / LSPosed helper module sources and reproducible build scripts. |
 | [`docs/`](docs/README.md) | 44 curated research records (in Chinese): capability ledger, self-test guide, gate analyses, per-item verification logs, and build/deployment notes. |
@@ -48,19 +48,19 @@ Device identifiers in all research logs are replaced with synthetic placeholders
 - MAC / BSSID -> `02:00:00:*` documentation addresses; IPv4 -> `198.51.100.0/24` and `203.0.113.0/24` (RFC 5737 documentation blocks); lab SSIDs -> `LabNet-*` / `LabMLO`.
 - Java namespace `com.hiliang.*` is strictly a source package namespace unrelated to geographic location.
 
-### Release Candidate Artifacts (`v0.3.1-pre`)
+### Release Candidate Artifacts (`v0.3.2-pre`)
 
-`v0.3.1-pre` (pre-release candidate for multi-device support, custom country codes, and temporary-root working-dir hardening; **not** a stable release; incorporates the OS4 compatibility table, dynamic status card, and `0700` work-dir support from [`@xiatian410` PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1)):
+`v0.3.2-pre` (pre-release candidate adding **Xiaomi Pad 7 Ultra (`jinghu`) `OS4.0.6.0.XOXCNXM`** offline 16-function ELF64 verification, PR #2-#8 bilingual/CI/DCO compliance backport, stripped static `hostapd`/`hostapd_cli` with path sanitization, and bundled third-party licenses + LGPL-2.1 written offer; **not** a stable release; retains the OS4 compatibility table, dynamic status card, and `0700` work-dir support from [`@xiatian410` PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1)):
 
 | Artifact | Description | SHA-256 (also in `release/SHA256SUMS`) |
 | :--- | :--- | :--- |
-| `mt6639-6g-v0.4.3.zip` | 6GHz module `v0.4.3` (`26`) | `5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d` |
-| `mt6639-hotspot-v0.3.2.zip` | Hotspot module `v0.3.2` (`33`) | `e70f34624b76c0117cc1909225dc93ca2018c9d6f8aaf5deff3452a6d74534dc` |
-| `mt6639-bt-v0.2.1.zip` | Bluetooth module `v0.2.1` (`5`) | `fe1bafd390fa8120dcf4e457d391556df2331ba8b23b7f1a836a820528466517` |
+| `mt6639-6g-v0.4.4.zip` | 6GHz module `v0.4.4` (`27`) | `71dcf5e94180a884cb1b03d4bf39988488351de3ddce9ddf3cea322665b547e7` |
+| `mt6639-hotspot-v0.3.3.zip` | Hotspot module `v0.3.3` (`34`) | `f196903a36df12676f69e0c558a469e32be3a815d613eac72722ebd90093748e` |
+| `mt6639-bt-v0.2.2.zip` | Bluetooth module `v0.2.2` (`6`) | `2988f2c96fb7bec9594e6cfcd9b59d8ba6d807c1848baa8ef1a9137f3d56366f` |
 | `mt6639-ui-lsposed-0.3.0.apk` | UI helper module `0.3.0` (`14`) | `3bd8da0594c07975ed637b4c5a4baca40187a3bf4e69b908f3cbad1aba4ae483` |
 | `mt6639-debug-collector-v0.1.2.zip` | Read-only log collector `v0.1.2` (`3`) | `181c930440b5ba0732f8207de02dae34a38dcae70c132c73b7be9a74140e2070` |
 | `mt6639-aware-service-0.1.3.apk` | Wi-Fi Aware service `0.1.3` (`4`) | `42a75c62aa4dc00f310611eac74ccc7addf2e6ece4782287cf3c66fe410e86e7` |
-| `mt6639-group-test-pack-20261202-v0.4.3.zip` | Combined self-test bundle (extract first, then install inner ZIPs/APKs individually) | `9c85abc6d2db225c8ecb7acdfbb5547aa7efa5089771fa98a50e0b1fc1d117c5` |
+| `mt6639-group-test-pack-20261225-v0.4.4.zip` | Combined self-test bundle (extract first, then install inner ZIPs/APKs individually) | `908ca018091d875ee68fce73a2da0572b1b0900b1c523e9d1b30be217dcdec64` |
 
 These are experimental candidates, not full-feature guarantees: the 6GHz module still has open work items under Enforcing lifecycle, cold boot, and long-run stability; hotspot remains disabled by default; Aware/concurrency gates are strictly for bounded experiments.
 

@@ -1,6 +1,6 @@
 id=mt6639-bt
 name=MT6639 LE Audio Host profiles
-version=v0.2.1
-versionCode=5
+version=v0.2.2
+versionCode=6
 author=mt6639-dijun
-description=Expose six LE Audio Host profiles across reviewed dijun/violin/jinghu Bluetooth APEX hashes (HyperOS 3 & 4) with in-package SHA256SUMS verification. KernelSU only; per-boot property backup and restore.
+description=Expose six LE Audio Host profiles across reviewed dijun/violin/jinghu Bluetooth APEX hashes (HyperOS 3 & 4, including jinghu OS4.0.6.0.XOXCNXM) with in-package SHA256SUMS verification. KernelSU only; per-boot property backup and restore.

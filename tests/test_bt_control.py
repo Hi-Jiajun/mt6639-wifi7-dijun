@@ -91,9 +91,14 @@ esac
         cases = [
             ("dijun", "Bluetooth@CP2A.260605.016", "22f2e2ac8c036f7716e792f1fa54d7f5c3dd53754cb3c01db93ee3981cd34339", True, ""),
             ("violin", "Bluetooth@361419040", "1a5ae65ccd8621c03ca5a6a035979eac74025c3ecdda19dd84f1bbd53162983e", True, ""),
+            ("jinghu", "Bluetooth@361419040", "1a5ae65ccd8621c03ca5a6a035979eac74025c3ecdda19dd84f1bbd53162983e", True, ""),
+            ("jinghu", "Bluetooth@CP2A.260605.016", "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df", True, ""),
             ("jinghu", "Bluetooth@350910000", "5813fb9649007857900559e38bb323a951ee00150f21468bc9b131a51e789b86", True, ""),
-            # Cross-device APK hash must be rejected cleanly.
+            # Unknown and cross-device APK hashes must be rejected cleanly.
+            ("jinghu", "Bluetooth@CP2A.260605.016", "f" * 64, False, "unsupported_bluetooth_apk"),
             ("dijun", "Bluetooth@361419040", "1a5ae65ccd8621c03ca5a6a035979eac74025c3ecdda19dd84f1bbd53162983e", False, "unsupported_bluetooth_apk"),
+            ("dijun", "Bluetooth@CP2A.260605.016", "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df", False, "unsupported_bluetooth_apk"),
+            ("violin", "Bluetooth@CP2A.260605.016", "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df", False, "unsupported_bluetooth_apk"),
             # Unknown device rejected at gate before reading properties.
             ("other", "Bluetooth@361419040", "1a5ae65ccd8621c03ca5a6a035979eac74025c3ecdda19dd84f1bbd53162983e", False, "wrong_device"),
         ]
@@ -206,7 +211,7 @@ esac
                 self.assertIn("customize.sh", names)
                 self.assertIn("compatibility.conf", names)
                 self.assertIn("SHA256SUMS", names)
-                self.assertIn("version=v0.2.1", arc.read("module.prop").decode())
+                self.assertIn("version=v0.2.2", arc.read("module.prop").decode())
                 sums = arc.read("SHA256SUMS").decode()
                 self.assertIn("bin/control.sh", sums)
                 self.assertNotIn("customize.sh", sums)

@@ -53,9 +53,9 @@ class DebugCollectorTests(unittest.TestCase):
 
     @unittest.skipUnless(
         pubenv.assets_present(
-            "mt6639-6g-v0.4.3.zip",
-            "mt6639-bt-v0.2.1.zip",
-            "mt6639-hotspot-v0.3.2.zip",
+            "mt6639-6g-v0.4.4.zip",
+            "mt6639-bt-v0.2.2.zip",
+            "mt6639-hotspot-v0.3.3.zip",
             "mt6639-ui-lsposed-0.3.0.apk",
         ),
         pubenv.SKIP_RELEASE_ASSETS,
@@ -98,7 +98,7 @@ class DebugCollectorTests(unittest.TestCase):
             (misc_base / "mt6639-hotspot").mkdir(parents=True)
             (tmp_base / "mt6639-native-ap-1").mkdir(parents=True)
 
-            (adb_base / "modules/mt6639-6g/module.prop").write_text("version=v0.4.3\nversionCode=26\ndescription=[已停止] Connected to \"SecretCardSSID\" aa:bb:cc:dd:ee:ff\n")
+            (adb_base / "modules/mt6639-6g/module.prop").write_text("version=v0.4.4\nversionCode=27\ndescription=[已停止] Connected to \"SecretCardSSID\" aa:bb:cc:dd:ee:ff\n")
             (adb_base / "modules/mt6639-6g/bin/verify-module.sh").write_text("#!/bin/sh\nexit 0\n")
             (adb_base / "modules/mt6639-6g/bin/verify-module.sh").chmod(0o755)
             (adb_base / "modules/mt6639-6g/bin/native.sh").write_text('#!/bin/sh\necho \'{"scan":0,"wifi":1}\'\n')
@@ -180,7 +180,7 @@ class DebugCollectorTests(unittest.TestCase):
             self.assertIn("RUNCON_WIFI_PROBE=Wifi Country Code = CN (rc=0)", report)
             self.assertIn('INSPECT_WLAN_LIVE={"scan":0,"wifi":1} (rc=0)', report)
             self.assertIn("TARGET_COUNTRY_CONF=TARGET_COUNTRY=JP", report)
-            self.assertIn("MOD_mt6639-6g_LIVE=v0.4.3(26)", report)
+            self.assertIn("MOD_mt6639-6g_LIVE=v0.4.4(27)", report)
             self.assertIn("SHA=ok", report)
             self.assertIn("mt6639-6g/apply.log", report)
             self.assertIn("mt6639-6g/softreboot-watch/watch.log", report)

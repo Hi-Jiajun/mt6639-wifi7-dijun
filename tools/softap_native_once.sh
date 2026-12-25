@@ -561,9 +561,9 @@ fi
 hash=$(sha256sum "$KO_PATH") || exit 69
 compat_hash_ok ko "$DEVICE" "${hash%% *}" || exit 69
 hash=$(sha256sum "$D/hostapd") || exit 69
-[ "${hash%% *}" = 15023e3bfe6b08415ebcc92479c0cd4fb14adb57b9010266af73bcc1bdc7bc2b ] || exit 69
+[ "${hash%% *}" = 80c41469c9d6086aeeb89aa48e0ccec70092ceb8cef156357b2a8c1a8a1836d5 ] || exit 69
 hash=$(sha256sum "$D/hostapd_cli") || exit 69
-[ "${hash%% *}" = 2da7d467b7b2628c4da40fb5ccc101b17f8b279bd9c038c32e4ae6e5b2924a42 ] || exit 69
+[ "${hash%% *}" = 2284fbcf0f8313dfb24d485723af6c8b9ab5d41d2a2c9e8079f1041acdee1c28 ] || exit 69
 hash=$(sha256sum "$D/delete_ifindex") || exit 69
 [ "${hash%% *}" = d20169f8733dc3bd2813806b3deda79e84b497e40e4a0f82bb97cd585844d655 ] || exit 69
 hash=$(sha256sum "$D/softap-profile.dex") || exit 69

@@ -14,7 +14,7 @@
 | 目录 | 内容 |
 | :--- | :--- |
 | [`tools/`](tools/) | 只读巡检、DUP/OFDMA/打孔取证、F01-F10 矩阵运行器、自测日志收集器构建、发布审计；依赖 Python 3 标准库 |
-| [`tests/`](tests/) | 主机侧离线测试（`482` 项发现用例；在无 Android SDK/root/构件的标准 Linux 宿主于 `f23b1cd2` 实测 `423` 通过、`59` 按环境跳过、`0` 失败），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
+| [`tests/`](tests/) | 主机侧离线测试（`509` 项发现用例；在无 Android SDK/root/构件的标准 Linux 宿主于 `v0.3.2-pre` 实测 `449` 通过、`60` 按环境跳过、`0` 失败），含 C 夹具、Java LSPosed 夹具与 shell 契约测试 |
 | [`native/`](native/) | 原生夹具源码：恢复事务、netdev、mlo-gate、hostapd、TWT 桥 |
 | [`modules/`](modules/) | KernelSU / LSPosed 模块源码与可复现构建脚本 |
 | [`docs/`](docs/README.md) | 精选研究记录 44 篇：能力台账、安装与测试指南、门禁分析、逐项验证与部署/构建说明 |
@@ -57,17 +57,17 @@
 
 ### Release 构件
 
-`v0.3.1-pre`（预发布，多设备适配、国家码自定义与临时 Root 兼容加固候选，非稳定版）包含以下独立构件与整合分发包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
+`v0.3.2-pre`（预发布，新增小米平板 7 Ultra `jinghu OS4.0.6.0.XOXCNXM` 离线 16 函数 ELF64 校验适配、PR #2-#8 双语/CI/DCO 合规回迁、路径剥离与 `strip` 后的静态 `hostapd`/`hostapd_cli` 以及随包第三方许可证与 LGPL-2.1 书面要约，非稳定版）包含以下独立构件与整合分发包（同时保留来自 `@xiatian410` [PR #1](https://github.com/Hi-Jiajun/mt6639-wifi7-dijun/pull/1) 的 OS4 兼容表、动态状态卡与 root `0700` 工作目录贡献）：
 
 | 构件 | 说明 | SHA-256（同时见 `release/SHA256SUMS`） |
 | --- | --- | --- |
-| `mt6639-6g-v0.4.3.zip` | 6GHz 模块 `v0.4.3`（`26`） | `5260c1a950ca96dd9761f0804c12359d27f6c3360b0f6ce68843f88333caf87d` |
-| `mt6639-hotspot-v0.3.2.zip` | 热点模块 `v0.3.2`（`33`） | `e70f34624b76c0117cc1909225dc93ca2018c9d6f8aaf5deff3452a6d74534dc` |
-| `mt6639-bt-v0.2.1.zip` | 蓝牙模块 `v0.2.1`（`5`） | `fe1bafd390fa8120dcf4e457d391556df2331ba8b23b7f1a836a820528466517` |
+| `mt6639-6g-v0.4.4.zip` | 6GHz 模块 `v0.4.4`（`27`） | `71dcf5e94180a884cb1b03d4bf39988488351de3ddce9ddf3cea322665b547e7` |
+| `mt6639-hotspot-v0.3.3.zip` | 热点模块 `v0.3.3`（`34`） | `f196903a36df12676f69e0c558a469e32be3a815d613eac72722ebd90093748e` |
+| `mt6639-bt-v0.2.2.zip` | 蓝牙模块 `v0.2.2`（`6`） | `2988f2c96fb7bec9594e6cfcd9b59d8ba6d807c1848baa8ef1a9137f3d56366f` |
 | `mt6639-ui-lsposed-0.3.0.apk` | UI 增强模块 `0.3.0`（`14`） | `3bd8da0594c07975ed637b4c5a4baca40187a3bf4e69b908f3cbad1aba4ae483` |
 | `mt6639-debug-collector-v0.1.2.zip` | 只读日志收集器 `v0.1.2`（`3`） | `181c930440b5ba0732f8207de02dae34a38dcae70c132c73b7be9a74140e2070` |
 | `mt6639-aware-service-0.1.3.apk` | Aware 服务 `0.1.3`（`4`） | `42a75c62aa4dc00f310611eac74ccc7addf2e6ece4782287cf3c66fe410e86e7` |
-| `mt6639-group-test-pack-20261202-v0.4.3.zip` | 自测整合包（先解压再逐个刷入内部模块与 APK） | `9c85abc6d2db225c8ecb7acdfbb5547aa7efa5089771fa98a50e0b1fc1d117c5` |
+| `mt6639-group-test-pack-20261225-v0.4.4.zip` | 自测整合包（先解压再逐个刷入内部模块与 APK） | `908ca018091d875ee68fce73a2da0572b1b0900b1c523e9d1b30be217dcdec64` |
 
 这些是候选，不是“全功能可用”承诺：6GHz 模块在 Enforcing 生命周期、冷启动、长稳上仍有未完成项；热点模块默认关闭；Aware / 并发门禁只用于有界实验，不要在实验范围外启用。
 

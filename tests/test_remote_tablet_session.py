@@ -55,13 +55,13 @@ if "SU_ID=" in cmd:
     print("ZYGISK_OK=1")
     print("LSPOSED_OK=1")
     print("UI_PKG_VER=0.3.0")
-    print("MOD_LIVE_mt6639-6g=v0.4.3")
+    print("MOD_LIVE_mt6639-6g=v0.4.4")
     print("MOD_UPD_mt6639-6g=absent")
     print("MOD_DIS_mt6639-6g=1")
-    print("MOD_LIVE_mt6639-bt=v0.2.1")
+    print("MOD_LIVE_mt6639-bt=v0.2.2")
     print("MOD_UPD_mt6639-bt=absent")
     print("MOD_DIS_mt6639-bt=0")
-    print("MOD_LIVE_mt6639-hotspot=v0.3.2")
+    print("MOD_LIVE_mt6639-hotspot=v0.3.3")
     print("MOD_UPD_mt6639-hotspot=absent")
     print("MOD_DIS_mt6639-hotspot=0")
     sys.exit(0)
@@ -208,6 +208,63 @@ class RemoteTabletSessionTests(unittest.TestCase):
         self.assertEqual(data_os3["modules"]["mt6639-bt"]["profile"], "tablet-os3")
         calls = [json.loads(line) for line in self.log.read_text().splitlines()]
         self.assertTrue(any(c[:4] == ["-P", "15037", "-s", "TAB01"] for c in calls))
+
+    def test_preflight_jinghu_os406_and_os405_coexist_and_reject_unknown(self):
+        cases = [
+            ("OS4.0.6.0.XOXCNXM",
+             "d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab",
+             "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df",
+             "tablet-os4-jinghu-406"),
+            ("OS4.0.5.0.XOXCNXM",
+             "c4ed755230582b51c0dccda5ebba32c525d859cadc2ba6be0c6921818b0cb247",
+             "1a5ae65ccd8621c03ca5a6a035979eac74025c3ecdda19dd84f1bbd53162983e",
+             "tablet-os4"),
+        ]
+        for mi_os, ko_sha, bt_sha, bt_profile in cases:
+            with self.subTest(mi_os=mi_os):
+                cp = self.run_cli(
+                    "preflight", "--strict",
+                    extra_env={
+                        "FAKE_DEVICE": "jinghu",
+                        "FAKE_SDK": "37",
+                        "FAKE_MI_OS": mi_os,
+                        "FAKE_KERNEL": "6.18.21-android17-5-g284297031c53-abogki553682993-4k",
+                        "FAKE_CFG_SHA": "e828d7489879fc4130c46807d6777998a81270b886fea7de39fbc3b9496d1749",
+                        "FAKE_KO_SHA": ko_sha,
+                        "FAKE_BT_SHA": bt_sha,
+                        "FAKE_JAR_SHA": "0b6f6c859301dae3276b9375c3b75333168dc5b76292ed9da03e29b59fc887bb",
+                    },
+                )
+                self.assertEqual(cp.returncode, 0, cp.stderr + cp.stdout)
+                data = json.loads(cp.stdout)
+                self.assertTrue(data["ready"])
+                self.assertEqual(data["modules"]["mt6639-6g"]["profile"], "jinghu-os4")
+                self.assertEqual(data["modules"]["mt6639-bt"]["profile"], bt_profile)
+                self.assertEqual(data["modules"]["mt6639-hotspot"]["status"], "ready")
+
+        for field, value, mod_key, reason in (
+            ("FAKE_KO_SHA", "9" * 64, "mt6639-6g", "ko_sha_unlisted"),
+            ("FAKE_BT_SHA", "f" * 64, "mt6639-bt", "bt_apk_sha_unlisted"),
+        ):
+            with self.subTest(bad=field):
+                cp = self.run_cli(
+                    "preflight",
+                    extra_env={
+                        "FAKE_DEVICE": "jinghu",
+                        "FAKE_SDK": "37",
+                        "FAKE_MI_OS": "OS4.0.6.0.XOXCNXM",
+                        "FAKE_KERNEL": "6.18.21-android17-5-g284297031c53-abogki553682993-4k",
+                        "FAKE_CFG_SHA": "e828d7489879fc4130c46807d6777998a81270b886fea7de39fbc3b9496d1749",
+                        "FAKE_KO_SHA": "d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab",
+                        "FAKE_BT_SHA": "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df",
+                        "FAKE_JAR_SHA": "0b6f6c859301dae3276b9375c3b75333168dc5b76292ed9da03e29b59fc887bb",
+                        field: value,
+                    },
+                )
+                data = json.loads(cp.stdout)
+                self.assertFalse(data["ready"])
+                self.assertTrue(data["needs_rom_onboard"])
+                self.assertEqual(data["modules"][mod_key]["reason"], reason)
 
     def test_unlisted_ota_flags_needs_rom_onboard_and_blocks_execute(self):
         cp = self.run_cli("preflight", extra_env={"FAKE_CFG_SHA": "0" * 64})

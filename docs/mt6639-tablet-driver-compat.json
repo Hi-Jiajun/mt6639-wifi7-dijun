@@ -62,6 +62,65 @@
         "badge_compatible": true
       }
     },
+    "jinghu-OS4.0.6.0.XOXCNXM": {
+      "device": "jinghu",
+      "rom_version": "OS4.0.6.0.XOXCNXM",
+      "kernel_release": "6.18.21-android17-5-g284297031c53-abogki553682993-4k",
+      "statx_mnt_id_unique_supported": true,
+      "statx_evidence": "kernel>=6.8",
+      "ko_path": "/vendor_dlkm/lib/modules/wlan_drv_gen4m_eap_6639.ko",
+      "ko_sha256": "d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab",
+      "ko_16_functions_match_reference": true,
+      "ko_comparison_reference_sha256": "54619c2e9521fc084edd4ec93282715ac10e716ad4ae0a27ec5588fb64e618ea",
+      "wifi_cfg": {
+        "sha256": "e828d7489879fc4130c46807d6777998a81270b886fea7de39fbc3b9496d1749",
+        "size": 2252,
+        "line_count": 123,
+        "disallow_band6g_1_count": 1,
+        "disallow_band6g_0_count": 0,
+        "sta_eht": [
+          "StaEHT 1"
+        ],
+        "ap_eht": [
+          "ApEHT 0"
+        ],
+        "compatible_single_line_flip": true
+      },
+      "vendor_bt_props": {
+        "ro.bluetooth.leaudio_offload.supported": "true",
+        "persist.bluetooth.leaudio_offload.disabled": "false",
+        "ro.product.vendor.device": "mivendor"
+      },
+      "bluetooth_apk": {
+        "apex": "com.android.bt.apex",
+        "sha256": "b58bbb6c8635fcfef4ed35c14b5146cb9d89cec2e49014ed04f9ca93acb3d8df"
+      },
+      "framework_tethering_jar": {
+        "apex": "com.android.tethering.capex",
+        "sha256": "0b6f6c859301dae3276b9375c3b75333168dc5b76292ed9da03e29b59fc887bb"
+      },
+      "settings_apk_compat": {
+        "partition": "system_ext",
+        "path": "/priv-app/Settings/Settings.apk",
+        "sha256": "647ee7ed346c792865e36a2b79de844b4890dc131b6cdf8e3bc909bee315ac98",
+        "classes": {
+          "com/android/settings/wifi/MiuiWifiEntryPreference": true,
+          "com/android/settings/wifi/MiuiAccessPointPreference": true,
+          "com/android/settings/MiuiTetherSettings": true,
+          "com/android/settings/AllInOneTetherSettings": true
+        },
+        "resources": {
+          "wifi_band": true,
+          "band_wifi_5g": true,
+          "band_wifi_5g_connected": true,
+          "band_wifi_24g": true,
+          "band_wifi_24g_connected": true,
+          "wifi_signal_icon_color": true,
+          "wifi_signal_icon_connected_color": true
+        },
+        "badge_compatible": true
+      }
+    },
     "jinghu-OS4.0.5.0.XOXCNXM": {
       "device": "jinghu",
       "rom_version": "OS4.0.5.0.XOXCNXM",

@@ -320,6 +320,77 @@ esac
             self.assertEqual(bad_ko.returncode, 3)
             self.assertIn("REJECT ko_not_stock", bad_ko.stdout)
 
+    def test_jinghu_os4_variant_crossboot_archive_and_unknown_rejection(self):
+        jinghu_row = ROWS[3]
+        self.assertEqual(jinghu_row[0], "jinghu-os4")
+        self.assertGreaterEqual(len(jinghu_row), 6)
+        ko_405 = jinghu_row[4]
+        ko_406 = jinghu_row[5]
+        # Both OS4.0.5.0 and OS4.0.6.0 ko hashes select exact STOCK_KO_SHA on jinghu.
+        for ko_sha in (ko_405, ko_406):
+            res = self.identity(jinghu_row, ko=ko_sha,
+                                action='require_identity && echo "$COMPAT_PROFILE:$STOCK_KO_SHA"')
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertIn(f"jinghu-os4:{ko_sha}", res.stdout)
+        # Unknown ko hash fails closed on jinghu.
+        bad = self.identity(jinghu_row, ko="9" * 64)
+        self.assertEqual(bad.returncode, 3)
+        self.assertIn("REJECT ko_not_stock", bad.stdout)
+        # jinghu OS4.0.6.0 ko hash is rejected on violin even with violin's own cfg.
+        cross = self.identity(ROWS[2], ko=ko_406)
+        self.assertEqual(cross.returncode, 3)
+        self.assertIn("REJECT ko_not_stock", cross.stdout)
+
+        # Cross-boot old transaction archive path under jinghu-os4 OS4.0.6.0 variant.
+        from test_mt6639_control import ControlTests
+        fixture = ControlTests(methodName="runTest")
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        env = fixture.env
+        env.pop("MT6639_TEST_MODE")
+        cfg, ko = Path(env["CFG"]), Path(env["STOCK_KO"])
+        table = fixture.mod / "compatibility.conf"
+        text = table.read_text().replace(jinghu_row[3], hashlib.sha256(cfg.read_bytes()).hexdigest())
+        text = text.replace(ko_406, hashlib.sha256(ko.read_bytes()).hexdigest())
+        table.write_text(text)
+        stub = fixture.root / "stub"
+        for name, body in {
+            "stat": PRODUCTION_WORK_STAT,
+            "getprop": '#!/bin/sh\necho "jinghu"\n',
+            "uname": f'#!/bin/sh\necho "{jinghu_row[2]}"\n',
+            "sha256sum": '''#!/bin/sh
+case "$1" in
+    /odm/firmware/wifi.cfg) exec /usr/bin/sha256sum "$FIXTURE_CFG_PATH" ;;
+    /vendor/lib/modules/wlan_drv_gen4m_eap_6639.ko|/vendor_dlkm/lib/modules/wlan_drv_gen4m_eap_6639.ko)
+        exec /usr/bin/sha256sum "$FIXTURE_KO_PATH" ;;
+    *) exec /usr/bin/sha256sum "$@" ;;
+esac
+''',
+            "cp": '''#!/bin/sh
+case "$1" in
+    /odm/firmware/wifi.cfg) exec /bin/cp "$FIXTURE_CFG_PATH" "$2" ;;
+    /vendor/lib/modules/wlan_drv_gen4m_eap_6639.ko|/vendor_dlkm/lib/modules/wlan_drv_gen4m_eap_6639.ko)
+        exec /bin/cp "$FIXTURE_KO_PATH" "$2" ;;
+    *) exec /bin/cp "$@" ;;
+esac
+''',
+        }.items():
+            p = stub / name
+            p.write_text(body)
+            p.chmod(0o755)
+        shutil.copyfile(Path(env["NATIVE"]), fixture.mod / "bin/mount-txn")
+        env.update(FIXTURE_CFG_PATH=str(cfg), FIXTURE_KO_PATH=str(ko))
+        first_en = fixture.run_entry("bin/control.sh", str(fixture.mod), "enable")
+        self.assertEqual(first_en.returncode, 0, first_en.stdout)
+        old_tx = (fixture.work / "active_tx").read_text()
+        Path(env["BOOT_ID_FILE"]).write_text("22222222-2222-4222-8222-222222222222\n")
+        second_en = fixture.run_entry("bin/control.sh", str(fixture.mod), "enable", RECOVER_FAIL="1")
+        self.assertEqual(second_en.returncode, 0, second_en.stdout)
+        archives = list((fixture.work / "retired").glob("*/active_tx"))
+        self.assertEqual(len(archives), 1)
+        self.assertEqual(archives[0].read_text(), old_tx)
+        self.assertFalse((Path(old_tx.strip()) / "restore-wrapper.log").exists())
+
     def test_unknown_device_is_rejected_and_status_card_reports_wrong_device(self):
         row = ROWS[2]
         res = self.identity(row, device="other")

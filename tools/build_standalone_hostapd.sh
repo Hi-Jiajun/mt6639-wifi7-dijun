@@ -63,7 +63,7 @@ PREFIX_MAP_FLAGS=""
 if [ -n "${HOME:-}" ] && [ "$HOME" != "/" ]; then
     case "$HOME" in
         *[[:space:]]*) ;;
-        *) PREFIX_MAP_FLAGS="$(add_prefix_maps "$HOME" '<HOME>') " ;;
+        *) PREFIX_MAP_FLAGS="$(add_prefix_maps "$HOME" 'build-home') " ;;
     esac
 fi
 PREFIX_MAP_FLAGS="${PREFIX_MAP_FLAGS}$(add_prefix_maps "$ROOT" repo) $(add_prefix_maps "$TC" toolchain) $(add_prefix_maps "$STAGING" staging) $(add_prefix_maps "$NL_SRC" libnl-tiny-src) $(add_prefix_maps "$SRC" hostapd-src) $(add_prefix_maps "$OUT" .)"
@@ -75,7 +75,7 @@ cp "$ROOT/native/hostapd/standalone.config" "$OUT/src/hostapd/.config"
 
 sha_only() { sha256sum "$1" | awk '{print $1}'; }
 sanitize_text() {
-    python3 - "$OUT" "$SRC" "$NL_SRC" "$STAGING" "$TC" "$ROOT" <<'PY'
+    python3 -c '
 import os, sys
 repls = [
     (sys.argv[1], "<BUILD_OUT>"),
@@ -92,7 +92,7 @@ text = sys.stdin.read()
 for src, dst in sorted(repls, key=lambda pair: -len(pair[0])):
     text = text.replace(src, dst)
 sys.stdout.write(text)
-PY
+' "$OUT" "$SRC" "$NL_SRC" "$STAGING" "$TC" "$ROOT"
 }
 
 {
@@ -148,10 +148,17 @@ if ! make -C "$OUT/src/hostapd" -j"$JOBS" \
 fi
 # Snapshot hostapd-only object files BEFORE building hostapd_cli so hostapd_cli.o
 # never enters relink-objects.tar.gz and cannot cause duplicate main() symbols.
+# Support both out-of-tree build/hostapd/ (OpenWrt Makefile) and in-tree hostapd/ src/.
 mkdir -p "$OUT/relink-stage/hostapd-objects"
 (
     cd "$OUT/src"
-    find hostapd src -type f -name '*.o' ! -name 'hostapd_cli.o' -print | LC_ALL=C sort | while IFS= read -r obj; do
+    if [ -d build/hostapd ] && [ -n "$(find build/hostapd -type f -name '*.o' ! -name 'hostapd_cli.o' -print -quit)" ]; then
+        obj_roots="build/hostapd"
+    else
+        obj_roots="hostapd src"
+    fi
+    # shellcheck disable=SC2086
+    find $obj_roots -type f -name '*.o' ! -name 'hostapd_cli.o' -print | LC_ALL=C sort | while IFS= read -r obj; do
         mkdir -p "$OUT/relink-stage/hostapd-objects/$(dirname -- "$obj")"
         cp "$obj" "$OUT/relink-stage/hostapd-objects/$obj"
     done

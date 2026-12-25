@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 MOD = REPO / "modules/mt6639-hotspot"
 DEX_PROFILE = REPO / "outputs/softap-profile-build-20261026-1/classes.dex"
 DEX_TETHER = REPO / "outputs/native-tether-build-v030-fixed/classes.dex"
-HOSTAPD_DIR = REPO / "outputs/hostapd-standalone-20261025-1/bin"
+HOSTAPD_DIR = Path(os.environ.get("MT6639_HOSTAPD_DIR", REPO / "outputs/hostapd-standalone-20261225-v2/bin"))
 DELETE_IFINDEX = REPO / "outputs/native-ifindex-delete-build-20261026-5/delete_ifindex"
 BOOT_ID = "11111111-2222-3333-4444-555555555555"
 
@@ -343,7 +343,7 @@ process_one() { echo process >> "$D/calls"; }
                     "bin/twt_recover.sh", "SHA256SUMS", "ASSET-PROVENANCE.txt",
                 }:
                     self.assertIn(required, names)
-                self.assertIn("version=v0.3.2", archive.read("module.prop").decode())
+                self.assertIn("version=v0.3.3", archive.read("module.prop").decode())
                 self.assertIn("7>&-", archive.read("bin/control.sh").decode())
                 self.assertFalse(any(name.endswith(("ap.key", "reconnect.key")) for name in names))
                 self.assertFalse(any(name.startswith(("outputs/", "local/")) for name in names))
@@ -855,8 +855,8 @@ esac
 case "$1" in
   */wlan_drv_gen4m_eap_6639.ko) echo "{ko_sha}  ko" ;;
   */framework-tethering.jar) echo "{jar_sha}  jar" ;;
-  */hostapd) echo "15023e3bfe6b08415ebcc92479c0cd4fb14adb57b9010266af73bcc1bdc7bc2b  hostapd" ;;
-  */hostapd_cli) echo "2da7d467b7b2628c4da40fb5ccc101b17f8b279bd9c038c32e4ae6e5b2924a42  hostapd_cli" ;;
+  */hostapd) echo "80c41469c9d6086aeeb89aa48e0ccec70092ceb8cef156357b2a8c1a8a1836d5  hostapd" ;;
+  */hostapd_cli) echo "2284fbcf0f8313dfb24d485723af6c8b9ab5d41d2a2c9e8079f1041acdee1c28  hostapd_cli" ;;
   */delete_ifindex) echo "d20169f8733dc3bd2813806b3deda79e84b497e40e4a0f82bb97cd585844d655  del" ;;
   */softap-profile.dex) echo "7ff17f05008e77535dacac13c5c2f216c664bc26403d6cbfe7da7fb9b7c04017  p.dex" ;;
   */native-tether.dex) echo "{native_dex_sha}  n.dex" ;;
@@ -938,13 +938,31 @@ esac
         bad_jar, bad_jar_task = self._run_native_gate_fixture(jar_sha="0" * 64)
         self.assertEqual(bad_jar.returncode, 69)
         self.assertFalse((bad_jar_task / "reached_hostapd").exists())
-        # Cross-device .ko (dijun hash on violin) must be rejected too
+        # Cross-device .ko (dijun hash on violin, jinghu OS4.0.6.0 hash on violin) must be rejected too
         cross_ko, cross_task = self._run_native_gate_fixture(
             device="violin",
             ko_sha="54619c2e9521fc084edd4ec93282715ac10e716ad4ae0a27ec5588fb64e618ea",
         )
         self.assertEqual(cross_ko.returncode, 69)
         self.assertFalse((cross_task / "reached_hostapd").exists())
+        cross_406, cross_406_task = self._run_native_gate_fixture(
+            device="violin",
+            ko_sha="d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab",
+        )
+        self.assertEqual(cross_406.returncode, 69)
+        self.assertFalse((cross_406_task / "reached_hostapd").exists())
+
+        # Jinghu OS4.0.5.0 and OS4.0.6.0 .ko variants both pass with matching tethering jar
+        for ko_hash in (
+            "c4ed755230582b51c0dccda5ebba32c525d859cadc2ba6be0c6921818b0cb247",
+            "d96caa1fb4ef7761affd4b894dfaf6c0e95b4e97eaa5fd470199cb2e707925ab",
+        ):
+            res_j4, task_j4 = self._run_native_gate_fixture(
+                device="jinghu",
+                ko_sha=ko_hash,
+                jar_sha="0b6f6c859301dae3276b9375c3b75333168dc5b76292ed9da03e29b59fc887bb",
+            )
+            self.assertTrue((task_j4 / "reached_hostapd").is_file(), (ko_hash, res_j4.returncode, res_j4.stderr + res_j4.stdout))
 
     def test_status_snapshot_v4_dynamic_readiness(self):
         td = tempfile.TemporaryDirectory(prefix="mt6639-snapshot-v4-")

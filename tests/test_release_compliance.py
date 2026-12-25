@@ -179,21 +179,21 @@ class ReleaseComplianceTests(unittest.TestCase):
                 + '\nprintf "%s" "$PREFIX_MAP_FLAGS"\n'
             )
             flags = subprocess.check_output(["sh", "-c", shell], env=env, text=True).split()
-            self.assertIn("<HOME>", flags[0])
+            self.assertIn("build-home", flags[0])
             self.assertTrue(flags[-1].endswith("=."), flags)
 
             good_bin = Path(td) / "good"
             subprocess.run(["gcc", "-O2", *flags, str(c_file), "-o", str(good_bin)], check=True)
             good_out = subprocess.check_output([str(good_bin)], text=True).strip()
             self.assertEqual(good_out, "./sample.c")
-            self.assertNotIn("<HOME>", good_out)
+            self.assertNotIn("build-home", good_out)
 
-            # Negative control: putting $HOME=<HOME> last (the old bug) clobbers $OUT=.
+            # Negative control: putting $HOME=build-home last (the old bug) clobbers $OUT=.
             wrong_flags = flags[3:] + flags[:3]
             bad_bin = Path(td) / "bad"
             subprocess.run(["gcc", "-O2", *wrong_flags, str(c_file), "-o", str(bad_bin)], check=True)
             bad_out = subprocess.check_output([str(bad_bin)], text=True).strip()
-            self.assertTrue(bad_out.startswith("<HOME>/"), bad_out)
+            self.assertTrue(bad_out.startswith("build-home/"), bad_out)
 
     def test_build_standalone_hostapd_enforces_flags_and_runs_with_fake_toolchain(self):
         script = HOSTAPD_BUILDER.read_text(encoding="utf-8")
@@ -458,8 +458,8 @@ class ReleaseComplianceTests(unittest.TestCase):
                 txt = HOTSPOT_BUILDER.read_text(encoding="utf-8")
                 txt = (
                     txt.replace('ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)', f'ROOT={REPO}')
-                    .replace("15023e3bfe6b08415ebcc92479c0cd4fb14adb57b9010266af73bcc1bdc7bc2b", h_sha)
-                    .replace("2da7d467b7b2628c4da40fb5ccc101b17f8b279bd9c038c32e4ae6e5b2924a42", c_sha)
+                    .replace("80c41469c9d6086aeeb89aa48e0ccec70092ceb8cef156357b2a8c1a8a1836d5", h_sha)
+                    .replace("2284fbcf0f8313dfb24d485723af6c8b9ab5d41d2a2c9e8079f1041acdee1c28", c_sha)
                     .replace("de826266991f4715b57274575c3244e3a0d43d8697cf260979569c0ab04d322c", sha256_file(nat_dex))
                     .replace("d20169f8733dc3bd2813806b3deda79e84b497e40e4a0f82bb97cd585844d655", d_sha)
                     .replace("7ff17f05008e77535dacac13c5c2f216c664bc26403d6cbfe7da7fb9b7c04017", sha256_file(prof_dex))
